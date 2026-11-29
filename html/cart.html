@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart | __SITE__</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/cart.css">
+</head>
+<body data-back="products.html" data-back-label="Continue shopping">
+  <div id="navbar"></div>
+
+  <main class="container cart-page">
+    <header class="cart-header">
+      <h1>Your Potli</h1>
+      <p class="muted">Items are grouped by shop. Each shop ships separately.</p>
+    </header>
+
+    <div id="cartAlert" class="alert alert-info" style="display: none; margin-bottom: 1.25rem;"></div>
+
+    <div id="cartContainer" class="cart-layout">
+      <!-- Populated by js/cart.js -->
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/cart.js"></script>
+</body>
+</html>
