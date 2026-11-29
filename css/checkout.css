@@ -38,7 +38,7 @@
   margin-bottom: 1rem;
 }
 
-/* ---------- Saved Address Label Lookup ---------- */
+/* ---------- Saved Address Dropdown ---------- */
 .saved-lookup-box {
   background: var(--cream);
   border: 1px solid var(--latte);
@@ -54,40 +54,14 @@
   margin-bottom: 0.45rem;
 }
 
-.lookup-row {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.65rem;
-  align-items: center;
-}
-
-.saved-label-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.45rem;
-  margin-top: 0.65rem;
-}
-
-.label-chip {
-  background: var(--white);
-  border: 1.5px solid var(--rose);
-  color: var(--maroon);
-  font: 700 0.82rem var(--font-body);
-  padding: 0.25rem 0.75rem;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-}
-
-.label-chip:hover,
-.label-chip.active {
-  background: var(--blush);
-  border-color: var(--rose-deep);
-}
-
 .lookup-status {
   margin: 0.5rem 0 0;
   font-size: 0.85rem;
   font-weight: 700;
+}
+
+.lookup-status:empty {
+  display: none;
 }
 
 .lookup-status.error {
@@ -127,13 +101,13 @@
 
 /* ---------- New Address Toggle & Form ---------- */
 .new-addr-toggle-row {
-  margin-top: 1rem;
+  margin-top: 1.15rem;
+  padding-top: 1.15rem;
+  border-top: 2px dashed var(--blush);
 }
 
 .new-address-box {
   margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 2px dashed var(--blush);
 }
 
 .address-grid {
@@ -280,7 +254,6 @@
 }
 
 @media (max-width: 600px) {
-  .lookup-row,
   .address-grid {
     grid-template-columns: 1fr;
   }

@@ -14,7 +14,7 @@
   <main class="container checkout-page">
     <header class="checkout-header">
       <h1>Checkout</h1>
-      <p class="muted">Complete your delivery details and payment method below.</p>
+      <p class="muted">Complete your delivery details and confirm your Cash on Delivery order below.</p>
     </header>
 
     <div id="checkoutAlert" class="alert alert-error" style="display: none; margin-bottom: 1.25rem;"></div>
@@ -25,36 +25,25 @@
         <section class="checkout-card">
           <h2>1. Delivery Address</h2>
 
-          <!-- Real Dropdown + Label Search for Saved Addresses -->
+          <!-- Saved Address Dropdown -->
           <div class="saved-lookup-box">
             <label for="savedAddressSelect" class="lookup-title">Choose a saved address</label>
             <select id="savedAddressSelect" class="select">
               <option value="">-- Select a saved address --</option>
             </select>
-
-            <div class="lookup-row" style="margin-top: 0.65rem;">
-              <input
-                type="text"
-                id="savedLabelInput"
-                class="input"
-                placeholder="Or type saved label/name (e.g., Home, Office)"
-                autocomplete="off"
-              >
-              <button type="button" id="loadSavedLabelBtn" class="btn btn-primary">Copy Address</button>
-            </div>
             <p id="savedLookupStatus" class="lookup-status muted"></p>
           </div>
 
           <!-- Active Delivery Address Block -->
           <div id="activeDeliveryBlock" class="active-delivery-block" style="display: none;"></div>
 
-          <!-- Toggle Button for New Address -->
+          <!-- Dashed line above "+ Add a new address" -->
           <div class="new-addr-toggle-row">
             <button type="button" id="toggleNewAddrBtn" class="btn btn-outline">+ Add a new address</button>
           </div>
 
-          <!-- New Address Form (visible by default so you can always type in it) -->
-          <div id="newAddressForm" class="new-address-box">
+          <!-- New Address Form (hidden until "+ Add a new address" is clicked) -->
+          <div id="newAddressForm" class="new-address-box" style="display: none;">
             <div class="address-grid">
               <div class="field">
                 <label for="addrLabel">Label (Home, Office) *</label>
@@ -96,36 +85,13 @@
               <input type="radio" name="paymentMethod" value="cod" checked>
               <div>
                 <strong>Cash on Delivery (COD)</strong>
-                <small class="muted">Pay in cash when your parcel arrives at your doorstep.</small>
-              </div>
-            </label>
-            <label class="payment-option">
-              <input type="radio" name="paymentMethod" value="jazzcash">
-              <div>
-                <strong>JazzCash</strong>
-                <small class="muted">Mobile wallet transfer (marked paid on order placement).</small>
-              </div>
-            </label>
-            <label class="payment-option">
-              <input type="radio" name="paymentMethod" value="easypaisa">
-              <div>
-                <strong>Easypaisa</strong>
-                <small class="muted">Instant wallet payment (marked paid on order placement).</small>
-              </div>
-            </label>
-            <label class="payment-option">
-              <input type="radio" name="paymentMethod" value="bank">
-              <div>
-                <strong>Bank Transfer</strong>
-                <small class="muted">Direct IBFT transfer to Whimsy Potli escrow account.</small>
+                <small class="muted">Pay in cash when your handmade parcel arrives at your doorstep.</small>
               </div>
             </label>
           </div>
-
-          <div id="paymentInfoBox" class="payment-info-box" style="display: none;"></div>
         </section>
 
-        <button type="submit" id="placeOrderBtn" class="btn btn-matcha place-order-btn">Place Order</button>
+        <button type="submit" id="placeOrderBtn" class="btn btn-matcha place-order-btn">Place Order (COD)</button>
       </div>
 
       <!-- Right Column: Order Summary & Optional Gift Note -->

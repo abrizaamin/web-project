@@ -143,7 +143,7 @@ function renderCartPage() {
         <div class="empty-cart-icon">🧺</div>
         <h2>Your cart is empty</h2>
         <p class="muted">Looks like you haven't added any handmade treasures to your potli yet.</p>
-        <a href="products.html" class="btn btn-primary" style="margin-top: 0.75rem;">Browse Handmade Goods</a>
+        <a href="featured-products.html" class="btn btn-primary" style="margin-top: 0.75rem;">Browse Handmade Goods</a>
       </div>`;
     return;
   }

@@ -1,10 +1,4 @@
-/* checkout.js - Saved-address dropdown, label lookup, new address & order creation (Member 3) */
-
-const PAYMENT_INSTRUCTIONS = {
-  jazzcash: "JazzCash Account: <strong>0300-1234567</strong> (Whimsy Potli). Demo mode: your payment will be recorded as <strong>Paid</strong> upon placing the order.",
-  easypaisa: "Easypaisa Account: <strong>0345-7654321</strong> (Whimsy Potli). Demo mode: your payment will be recorded as <strong>Paid</strong> upon placing the order.",
-  bank: "Meezan Bank IBAN: <strong>PK36MEZN0001234567890123</strong> (Whimsy Potli). Demo mode: your payment will be recorded as <strong>Paid</strong> upon placing the order."
-};
+/* checkout.js - Saved-address dropdown, expandable new address, COD checkout & confirmation email dispatch (Member 3) */
 
 let activeDeliveryAddress = null;
 
@@ -85,7 +79,6 @@ function getSavedAddresses() {
   if (Array.isArray(user.addresses) && user.addresses.length > 0) {
     return user.addresses;
   }
-  // Also check users array in case profile.js updated users[i].addresses
   const allUsers = readJSON("users", []);
   const fullUser = Array.isArray(allUsers) ? allUsers.find(u => u.id === user.id || u.email === user.email) : null;
   return (fullUser && Array.isArray(fullUser.addresses)) ? fullUser.addresses : [];
@@ -97,7 +90,7 @@ function populateSavedAddressDropdown() {
 
   const saved = getSavedAddresses();
   if (saved.length === 0) {
-    selectEl.innerHTML = `<option value="">No saved addresses yet — add one below</option>`;
+    selectEl.innerHTML = `<option value="">No saved addresses yet — click "+ Add a new address" below</option>`;
     return;
   }
 
@@ -129,6 +122,13 @@ function renderActiveDeliveryBlock() {
   `;
 }
 
+function closeNewAddressForm() {
+  const newForm = document.getElementById("newAddressForm");
+  const toggleBtn = document.getElementById("toggleNewAddrBtn");
+  if (newForm) newForm.style.display = "none";
+  if (toggleBtn) toggleBtn.textContent = "+ Add a new address";
+}
+
 function applySavedAddress(addr, indexToSelect) {
   if (!addr) return;
   activeDeliveryAddress = { ...addr };
@@ -137,39 +137,12 @@ function applySavedAddress(addr, indexToSelect) {
   if (selectEl && indexToSelect !== undefined) {
     selectEl.value = String(indexToSelect);
   }
-  const labelInput = document.getElementById("savedLabelInput");
-  if (labelInput) {
-    labelInput.value = addr.label || "";
-  }
 
+  closeNewAddressForm();
   showCheckoutAlert("");
-  setLookupStatus(`Copied "${addr.label || "Saved"}" address to your delivery details.`, "success");
+  setLookupStatus(`Selected "${addr.label || "Saved"}" as your final delivery address.`, "success");
   renderActiveDeliveryBlock();
   renderCheckoutSummary();
-}
-
-function applyAddressByLabel(rawQuery) {
-  const query = String(rawQuery || "").trim().toLowerCase();
-  const saved = getSavedAddresses();
-
-  if (!query) {
-    setLookupStatus("Please enter a saved label (e.g., Home or Office) or pick one from the dropdown above.", "error");
-    return;
-  }
-
-  const idx = saved.findIndex(addr => String(addr.label || "").trim().toLowerCase() === query);
-  if (idx === -1) {
-    const labels = saved.map(a => a.label).filter(Boolean).join(", ");
-    setLookupStatus(
-      labels
-        ? `No address found with label "${rawQuery}". Available labels: ${labels}.`
-        : "No saved addresses yet. Fill in the new address form below.",
-      "error"
-    );
-    return;
-  }
-
-  applySavedAddress(saved[idx], idx);
 }
 
 function handleAddNewAddress() {
@@ -186,7 +159,6 @@ function handleAddNewAddress() {
 
   const newAddr = { label, street, city, phone };
 
-  // Save to currentUser and users list in localStorage if checked
   if (document.getElementById("saveAddrCheck").checked) {
     const user = getCheckoutUser();
     if (user) {
@@ -214,11 +186,10 @@ function handleAddNewAddress() {
   const newIdx = savedNow.findIndex(a => String(a.label || "").toLowerCase() === label.toLowerCase());
   applySavedAddress(newAddr, newIdx !== -1 ? newIdx : "");
 
-  // Clear inputs and collapse the new-address form cleanly
   document.getElementById("addrLabel").value = "";
   document.getElementById("addrPhone").value = "";
   document.getElementById("addrStreet").value = "";
-  document.getElementById("newAddressForm").style.display = "none";
+  closeNewAddressForm();
 }
 
 function renderCheckoutSummary() {
@@ -234,7 +205,7 @@ function renderCheckoutSummary() {
   if (validItems.length === 0) {
     summaryEl.innerHTML = `
       <h3>Order Summary</h3>
-      <p class="muted">Your cart is empty. <a href="products.html">Browse products</a> first.</p>`;
+      <p class="muted">Your cart is empty. <a href="featured-products.html">Browse products</a> first.</p>`;
     if (placeBtn) placeBtn.disabled = true;
     return;
   }
@@ -329,7 +300,7 @@ function renderCheckoutSummary() {
         <span>${city ? formatPKR(deliveryAll) : "—"}</span>
       </div>
       <div class="summary-total-row grand">
-        <span>Total Payable</span>
+        <span>Total Payable (COD)</span>
         <span>${formatPKR(subtotalAll + deliveryAll)}</span>
       </div>
     </div>
@@ -338,6 +309,39 @@ function renderCheckoutSummary() {
       : ""}`;
 
   if (placeBtn) placeBtn.disabled = Boolean(hasDeliveryError);
+}
+
+function sendOrderConfirmationEmail(user, ordersList) {
+  const recipientEmail = (user && user.email) ? user.email : "customer@whimsypotli.pk";
+  const recipientName = (user && user.name) ? user.name : "Valued Customer";
+  const orderIds = ordersList.map(o => `#${o.id}`).join(", ");
+  const grandTotal = ordersList.reduce((sum, o) => sum + Number(o.total || 0), 0);
+
+  const emailRecord = {
+    id: `mail-${Date.now()}`,
+    to: recipientEmail,
+    toName: recipientName,
+    subject: `Order Confirmed (${orderIds}) - Whimsy Potli`,
+    orderIds: ordersList.map(o => o.id),
+    total: grandTotal,
+    paymentMethod: "COD",
+    sentAt: new Date().toISOString()
+  };
+
+  const existingLogs = readJSON("emailLogs", []);
+  localStorage.setItem("emailLogs", JSON.stringify([emailRecord, ...existingLogs]));
+  localStorage.setItem("lastConfirmationEmail", JSON.stringify(emailRecord));
+
+  // Optional: If EmailJS SDK is loaded on checkout.html, send a real email automatically
+  if (typeof emailjs !== "undefined" && window.EMAILJS_SERVICE_ID && window.EMAILJS_TEMPLATE_ID) {
+    emailjs.send(window.EMAILJS_SERVICE_ID, window.EMAILJS_TEMPLATE_ID, {
+      to_email: recipientEmail,
+      to_name: recipientName,
+      order_id: orderIds,
+      order_total: `Rs. ${grandTotal}`,
+      payment_method: "Cash on Delivery (COD)"
+    }).catch(() => {});
+  }
 }
 
 function handlePlaceOrder(e) {
@@ -350,7 +354,6 @@ function handlePlaceOrder(e) {
     return;
   }
 
-  // If the user typed a new address into the form without clicking "Add & Deliver Here", apply it automatically
   if (!activeDeliveryAddress) {
     const streetTyped = document.getElementById("addrStreet").value.trim();
     const phoneTyped = document.getElementById("addrPhone").value.trim();
@@ -360,7 +363,7 @@ function handlePlaceOrder(e) {
   }
 
   if (!activeDeliveryAddress) {
-    showCheckoutAlert("Please select a saved address or fill in your street address and phone number.");
+    showCheckoutAlert("Please select a saved address or click \"+ Add a new address\" to enter your delivery details.");
     return;
   }
 
@@ -385,9 +388,9 @@ function handlePlaceOrder(e) {
     }
   }
 
-  const paymentRadio = document.querySelector('input[name="paymentMethod"]:checked');
-  const paymentMethod = paymentRadio ? paymentRadio.value : "cod";
-  const paymentStatus = paymentMethod === "cod" ? "pending" : "paid";
+  // COD is the only payment method
+  const paymentMethod = "cod";
+  const paymentStatus = "pending";
   const giftMessage = document.getElementById("giftMessage").value.trim();
 
   const groups = {};
@@ -450,6 +453,9 @@ function handlePlaceOrder(e) {
   });
   localStorage.setItem("products", JSON.stringify(updatedProducts));
 
+  // Dispatch order confirmation email receipt
+  sendOrderConfirmationEmail(user, createdOrders);
+
   localStorage.setItem("cart", JSON.stringify([]));
   if (typeof renderNavbar === "function") renderNavbar();
 
@@ -458,7 +464,6 @@ function handlePlaceOrder(e) {
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Redirect to login only if no user is logged in
   if (!getCheckoutUser()) {
     window.location.href = "login.html";
     return;
@@ -469,7 +474,6 @@ document.addEventListener("DOMContentLoaded", () => {
     citySelect.innerHTML = CITIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
   }
 
-  // Dropdown selection for saved addresses
   const savedSelect = document.getElementById("savedAddressSelect");
   if (savedSelect) {
     savedSelect.addEventListener("change", (e) => {
@@ -477,30 +481,31 @@ document.addEventListener("DOMContentLoaded", () => {
       const saved = getSavedAddresses();
       if (idx !== "" && saved[Number(idx)]) {
         applySavedAddress(saved[Number(idx)], Number(idx));
+      } else {
+        activeDeliveryAddress = null;
+        setLookupStatus("");
+        renderActiveDeliveryBlock();
+        renderCheckoutSummary();
       }
     });
   }
 
-  // Label search input + Copy Address button
-  const labelInput = document.getElementById("savedLabelInput");
-  const loadBtn = document.getElementById("loadSavedLabelBtn");
-  if (loadBtn && labelInput) {
-    loadBtn.addEventListener("click", () => applyAddressByLabel(labelInput.value));
-    labelInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        applyAddressByLabel(labelInput.value);
-      }
-    });
-  }
-
-  // Toggle "+ Add a new address"
   const toggleNewBtn = document.getElementById("toggleNewAddrBtn");
   const newForm = document.getElementById("newAddressForm");
   if (toggleNewBtn && newForm) {
     toggleNewBtn.addEventListener("click", () => {
       const isHidden = newForm.style.display === "none";
-      newForm.style.display = isHidden ? "block" : "none";
+      if (isHidden) {
+        if (savedSelect) savedSelect.value = "";
+        activeDeliveryAddress = null;
+        setLookupStatus("");
+        renderActiveDeliveryBlock();
+        renderCheckoutSummary();
+        newForm.style.display = "block";
+        toggleNewBtn.textContent = "Cancel new address";
+      } else {
+        closeNewAddressForm();
+      }
     });
   }
 
@@ -508,20 +513,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (applyNewBtn) {
     applyNewBtn.addEventListener("click", handleAddNewAddress);
   }
-
-  // Payment method notes
-  document.querySelectorAll('input[name="paymentMethod"]').forEach(radio => {
-    radio.addEventListener("change", (e) => {
-      const infoBox = document.getElementById("paymentInfoBox");
-      const msg = PAYMENT_INSTRUCTIONS[e.target.value];
-      if (msg) {
-        infoBox.innerHTML = msg;
-        infoBox.style.display = "block";
-      } else {
-        infoBox.style.display = "none";
-      }
-    });
-  });
 
   populateSavedAddressDropdown();
   renderActiveDeliveryBlock();

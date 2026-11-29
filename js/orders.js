@@ -30,7 +30,7 @@ function renderMyOrders() {
         <div style="font-size: 3rem; margin-bottom: 0.5rem;">📦</div>
         <h2>No orders yet</h2>
         <p class="muted">Once you place an order, you can track its status right here.</p>
-        <a href="products.html" class="btn btn-primary" style="margin-top: 0.75rem;">Explore Products</a>
+        <a href="featured-products.html" class="btn btn-primary" style="margin-top: 0.75rem;">Explore Products</a>
       </div>`;
     return;
   }
