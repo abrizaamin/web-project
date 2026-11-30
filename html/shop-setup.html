@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop Setup | __SITE__</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/seller.css">
+</head>
+<body data-back="dashboard.html" data-back-label="Back to dashboard">
+  <div id="navbar"></div>
+
+  <main class="seller-page">
+    <div class="container">
+      <div id="sellerSubNav" class="seller-nav"></div>
+
+      <div class="seller-header">
+        <div>
+          <h1>Shop Setup</h1>
+          <p>Customize how buyers see your shop and configure your delivery cities.</p>
+        </div>
+      </div>
+
+      <div id="shopSetupAlert" style="margin-bottom:1rem;"></div>
+
+      <form id="shopSetupForm" class="stitched-card">
+        <div class="form-grid">
+          <div class="field">
+            <label for="shopName">Shop Name *</label>
+            <input class="input" type="text" id="shopName" required placeholder="e.g. Crochet Corner">
+          </div>
+
+          <div class="field">
+            <label for="shopBaseCity">Home City *</label>
+            <select class="select" id="shopBaseCity">
+              <option value="Lahore">Lahore</option>
+              <option value="Karachi">Karachi</option>
+              <option value="Islamabad">Islamabad</option>
+              <option value="Faisalabad">Faisalabad</option>
+              <option value="Multan">Multan</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="shopLogo">Shop Logo Path</label>
+            <input class="input" type="text" id="shopLogo" placeholder="images/shops/s1.jpg">
+          </div>
+
+          <div class="field">
+            <label for="shopBanner">Shop Banner Path</label>
+            <input class="input" type="text" id="shopBanner" placeholder="images/shops/s1-banner.jpg">
+          </div>
+
+          <div class="field full-span">
+            <label for="shopAbout">About Your Shop *</label>
+            <textarea class="textarea" id="shopAbout" required placeholder="Tell buyers what you make and what makes your craft special..."></textarea>
+          </div>
+
+          <div class="field full-span">
+            <label>Delivery Cities &amp; Charges (PKR)</label>
+            <p class="muted" style="margin:0 0 0.5rem; font-size:0.9rem;">Check each city you ship to and set your delivery fee in PKR.</p>
+            <div id="deliveryCitiesContainer" class="city-charges-grid"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
+          <button type="submit" class="btn btn-matcha">Save Shop Settings</button>
+          <a href="dashboard.html" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/seller.js"></script>
+</body>
+</html>
