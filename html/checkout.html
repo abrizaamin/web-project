@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkout | __SITE__</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/checkout.css">
+</head>
+<body data-back="cart.html" data-back-label="Back to cart">
+  <div id="navbar"></div>
+
+  <main class="container checkout-page">
+    <header class="checkout-header">
+      <h1>Checkout</h1>
+      <p class="muted">Complete your delivery details and confirm your Cash on Delivery order below.</p>
+    </header>
+
+    <div id="checkoutAlert" class="alert alert-error" style="display: none; margin-bottom: 1.25rem;"></div>
+
+    <form id="checkoutForm" class="checkout-layout" novalidate>
+      <!-- Left Column: Delivery Address & Payment -->
+      <div class="checkout-main">
+        <section class="checkout-card">
+          <h2>1. Delivery Address</h2>
+
+          <!-- Saved Address Dropdown -->
+          <div class="saved-lookup-box">
+            <label for="savedAddressSelect" class="lookup-title">Choose a saved address</label>
+            <select id="savedAddressSelect" class="select">
+              <option value="">-- Select a saved address --</option>
+            </select>
+            <p id="savedLookupStatus" class="lookup-status muted"></p>
+          </div>
+
+          <!-- Active Delivery Address Block -->
+          <div id="activeDeliveryBlock" class="active-delivery-block" style="display: none;"></div>
+
+          <!-- Dashed line above "+ Add a new address" -->
+          <div class="new-addr-toggle-row">
+            <button type="button" id="toggleNewAddrBtn" class="btn btn-outline">+ Add a new address</button>
+          </div>
+
+          <!-- New Address Form (hidden until "+ Add a new address" is clicked) -->
+          <div id="newAddressForm" class="new-address-box" style="display: none;">
+            <div class="address-grid">
+              <div class="field">
+                <label for="addrLabel">Label (Home, Office) *</label>
+                <input type="text" id="addrLabel" class="input" placeholder="Home, Office">
+              </div>
+              <div class="field">
+                <label for="addrPhone">Phone (03xx xxxxxxx) *</label>
+                <input type="tel" id="addrPhone" class="input" placeholder="0300 1234567">
+              </div>
+            </div>
+            <div class="field">
+              <label for="addrStreet">Street address *</label>
+              <input type="text" id="addrStreet" class="input" placeholder="House/Flat #, Street, Block, Area">
+            </div>
+            <div class="address-grid align-end">
+              <div class="field" style="margin-bottom: 0;">
+                <label for="addrCity">City *</label>
+                <select id="addrCity" class="select">
+                  <option value="Lahore">Lahore</option>
+                  <option value="Karachi">Karachi</option>
+                  <option value="Islamabad">Islamabad</option>
+                  <option value="Faisalabad">Faisalabad</option>
+                  <option value="Multan">Multan</option>
+                </select>
+              </div>
+              <button type="button" id="applyNewAddrBtn" class="btn btn-matcha">Add & Deliver Here</button>
+            </div>
+            <label class="checkbox-row" style="margin-top: 0.75rem;">
+              <input type="checkbox" id="saveAddrCheck" checked>
+              <span>Save this address to my profile</span>
+            </label>
+          </div>
+        </section>
+
+        <section class="checkout-card">
+          <h2>2. Payment Method</h2>
+          <div class="payment-options">
+            <label class="payment-option">
+              <input type="radio" name="paymentMethod" value="cod" checked>
+              <div>
+                <strong>Cash on Delivery (COD)</strong>
+                <small class="muted">Pay in cash when your handmade parcel arrives at your doorstep.</small>
+              </div>
+            </label>
+          </div>
+        </section>
+
+        <button type="submit" id="placeOrderBtn" class="btn btn-matcha place-order-btn">Place Order (COD)</button>
+      </div>
+
+      <!-- Right Column: Order Summary & Optional Gift Note -->
+      <aside class="checkout-side">
+        <div id="checkoutSummary" class="checkout-summary">
+          <h3>Order Summary</h3>
+          <p class="muted">Loading your cart items...</p>
+        </div>
+
+        <section class="checkout-card gift-card">
+          <h2>3. Gift Note (Optional)</h2>
+          <div class="field" style="margin-bottom: 0;">
+            <label for="giftMessage">Personal note for your parcel</label>
+            <textarea id="giftMessage" class="textarea" placeholder="Happy Birthday! Hope this handmade gift brings a smile..."></textarea>
+          </div>
+        </section>
+      </aside>
+    </form>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/cart.js"></script>
+  <script src="../js/checkout.js"></script>
+</body>
+</html>
