@@ -1,0 +1,349 @@
+/* seller.css - Styles for Member 4 (Seller Dashboard, Shop Setup, Products, Orders) */
+
+.seller-page {
+  padding: 2rem 0 4rem;
+}
+
+/* Seller Sub-Navigation Bar */
+.seller-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  background: var(--white);
+  border: 2px dashed var(--rose);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.seller-nav a {
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--cocoa);
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-pill);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.seller-nav a:hover {
+  background: var(--blush);
+  color: var(--maroon);
+}
+
+.seller-nav a.active {
+  background: var(--maroon);
+  color: var(--cream);
+}
+
+/* Page Header Row */
+.seller-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.seller-header p {
+  margin: 0;
+  color: var(--cocoa-soft);
+  font-weight: 600;
+}
+
+/* Stitched Card */
+.stitched-card {
+  background: var(--white);
+  border: 2px dashed var(--rose);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 1.5rem;
+}
+
+/* Dashboard Stat Cards Grid */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--white);
+  border: 2px dashed var(--rose);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.stat-card.stat-matcha {
+  border-color: var(--matcha-deep);
+  background: var(--matcha-soft);
+}
+
+.stat-card.stat-warn {
+  border-color: var(--rose-deep);
+  background: var(--blush);
+}
+
+.stat-label {
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cocoa-soft);
+}
+
+.stat-value {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  color: var(--maroon);
+  line-height: 1.1;
+}
+
+.stat-sub {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--cocoa);
+}
+
+/* Quick Links Grid on Dashboard */
+.quick-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.quick-link-card {
+  display: block;
+  background: var(--white);
+  border: 2px dashed var(--latte);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  text-decoration: none;
+  color: var(--cocoa);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.quick-link-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--rose);
+}
+
+.quick-link-card h3 {
+  margin-bottom: 0.35rem;
+  font-size: 1.2rem;
+}
+
+.quick-link-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--cocoa-soft);
+}
+
+/* Responsive Tables */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--white);
+  border: 2px dashed var(--rose);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.seller-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 650px;
+}
+
+.seller-table th {
+  background: var(--blush);
+  color: var(--maroon);
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 2px dashed var(--rose);
+}
+
+.seller-table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--latte);
+  vertical-align: middle;
+  font-size: 0.95rem;
+}
+
+.seller-table tr:last-child td {
+  border-bottom: none;
+}
+
+.table-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  background: var(--blush);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.table-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.action-group {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn-sm {
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+}
+
+/* Forms (Shop Setup & Product Form) */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem 1.25rem;
+}
+
+.form-grid .full-span {
+  grid-column: 1 / -1;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 700;
+  color: var(--maroon);
+  cursor: pointer;
+}
+
+.checkbox-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--matcha-deep);
+}
+
+/* Delivery Cities Editor */
+.city-charges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.city-charge-box {
+  background: var(--cream);
+  border: 2px solid var(--latte);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+/* Incoming Orders Cards */
+.order-card {
+  background: var(--white);
+  border: 2px dashed var(--rose);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 1.25rem;
+}
+
+.order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 2px dashed var(--blush);
+  margin-bottom: 1rem;
+}
+
+.order-items-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.order-items-list li {
+  background: var(--cream);
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+
+.order-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
+  align-items: end;
+  background: var(--cream);
+  padding: 1rem;
+  border-radius: var(--radius-md);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: var(--white);
+  border: 2px dashed var(--rose);
+  border-radius: var(--radius-lg);
+}
+
+/* Mobile Friendly Media Query (per Team Guide Section 4) */
+@media (max-width: 600px) {
+  .seller-page {
+    padding: 1.25rem 0 3rem;
+  }
+
+  .seller-nav {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .seller-nav a {
+    text-align: center;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-value {
+    font-size: 2rem;
+  }
+
+  .order-controls {
+    grid-template-columns: 1fr;
+  }
+}

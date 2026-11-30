@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Product Form | __SITE__</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/seller.css">
+</head>
+<body data-back="seller-products.html" data-back-label="Back to my products">
+  <div id="navbar"></div>
+
+  <main class="seller-page">
+    <div class="container">
+      <div id="sellerSubNav" class="seller-nav"></div>
+
+      <div class="seller-header">
+        <div>
+          <h1 id="formHeading">Add New Product</h1>
+          <p>Fill in your handmade item details. Prices are in PKR.</p>
+        </div>
+      </div>
+
+      <form id="productForm" class="stitched-card">
+        <div class="form-grid">
+          <div class="field">
+            <label for="prodTitle">Product Title *</label>
+            <input class="input" type="text" id="prodTitle" required placeholder="e.g. Crochet Tulip Bouquet">
+          </div>
+
+          <div class="field">
+            <label for="prodCategory">Category *</label>
+            <select class="select" id="prodCategory" required></select>
+          </div>
+
+          <div class="field">
+            <label for="prodPrice">Price (PKR) *</label>
+            <input class="input" type="number" id="prodPrice" min="1" required placeholder="e.g. 1500">
+          </div>
+
+          <div class="field">
+            <label for="prodStock">Available Stock *</label>
+            <input class="input" type="number" id="prodStock" min="0" required placeholder="e.g. 10">
+          </div>
+
+          <div class="field">
+            <label for="prodReadyDays">Ready in (Days) *</label>
+            <input class="input" type="number" id="prodReadyDays" min="1" value="3" required>
+          </div>
+
+          <div class="field">
+            <label for="prodImage">Image Path(s) (comma-separated)</label>
+            <input class="input" type="text" id="prodImage" placeholder="images/products/p17.jpg">
+          </div>
+
+          <div class="field">
+            <label for="prodColors">Color Options (comma-separated, optional)</label>
+            <input class="input" type="text" id="prodColors" placeholder="e.g. Pink, Yellow, Cream">
+          </div>
+
+          <div class="field">
+            <label for="prodSizes">Size Options (comma-separated, optional)</label>
+            <input class="input" type="text" id="prodSizes" placeholder="e.g. Small, Medium, Large">
+          </div>
+
+          <div class="field full-span">
+            <label for="prodTags">Search &amp; AI Planner Tags (comma-separated)</label>
+            <input class="input" type="text" id="prodTags" placeholder="e.g. flowers, birthday, cute, pink">
+          </div>
+
+          <div class="field full-span">
+            <label for="prodDescription">Description *</label>
+            <textarea class="textarea" id="prodDescription" required placeholder="Describe materials, dimensions, and care instructions..."></textarea>
+          </div>
+
+          <div class="field full-span">
+            <label class="checkbox-row">
+              <input type="checkbox" id="prodIsBaking">
+              <span>This is a fresh baking item (can only be delivered in Lahore)</span>
+            </label>
+          </div>
+        </div>
+
+        <div style="margin-top:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
+          <button type="submit" id="submitProductBtn" class="btn btn-matcha">Add Product</button>
+          <a href="seller-products.html" class="btn btn-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/seller.js"></script>
+</body>
+</html>
