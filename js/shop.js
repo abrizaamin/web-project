@@ -24,7 +24,7 @@ document.title = document.title.replace(/_+SITE_+/, SITE.name);
         <div class="shop-empty-box">
           <h2>Shop not found</h2>
           <p>We couldn't find this maker shop or the link is missing an ID.</p>
-          <a href="products.html" class="btn-primary">Browse All Products</a>
+          <a href="featured-products.html" class="btn-primary">Browse All Products</a>
         </div>
       `;
     }
@@ -116,7 +116,7 @@ document.title = document.title.replace(/_+SITE_+/, SITE.name);
       sectionsContainer.innerHTML = `
         <div class="shop-empty-box">
           <p>No products listed for this shop yet.</p>
-          <a href="products.html" class="btn-primary">Explore All Products</a>
+          <a href="featured-products.html" class="btn-primary">Explore All Products</a>
         </div>
       `;
       return;

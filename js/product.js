@@ -23,7 +23,7 @@ document.title = document.title.replace(/_+SITE_+/, SITE.name);
       <div class="not-found-box">
         <h2>Product not found</h2>
         <p>This item isn't available anymore or the link is missing an ID.</p>
-        <a href="products.html" class="btn-primary">Browse All Products</a>
+        <a href="featured-products.html" class="btn-primary">Browse All Products</a>
       </div>
     `;
   }

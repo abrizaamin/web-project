@@ -64,7 +64,7 @@ function renderNavbar() {
       </a>
       <button class="nav-toggle" aria-label="Menu" aria-expanded="false">&#9776;</button>
       <div class="nav-links" id="navLinks">
-        <a href="${PAGES}products.html">Shop</a>
+        <a href="${PAGES}featured-products.html">Shop</a>
         <a href="${PAGES}gift-planner.html" class="nav-ai">Gift Planner</a>
         <a href="${PAGES}cart.html" class="nav-cart">Cart (${cartCount})</a>
         ${user
@@ -113,7 +113,7 @@ function renderFooter() {
         </div>
         <div>
           <h4>Explore</h4>
-          <a href="${PAGES}products.html">All products</a>
+          <a href="${PAGES}featured-products.html">All products</a>
           <a href="${PAGES}gift-planner.html">Gift Planner</a>
           <a href="${PAGES}orders.html">My orders</a>
         </div>
