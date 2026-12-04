@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="css/theme.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/home.css">
+  <link rel="stylesheet" href="css/features.css">
 </head>
 <body>
   <div id="navbar"></div>
@@ -25,6 +26,22 @@
           <a href="html/gift-planner.html" class="btn-planner-pill">✨ Try AI Gift Planner</a>
         </div>
 
+        <div class="home-search" id="homeSearch">
+          <form id="homeSearchForm" role="search" action="html/featured-products.html" autocomplete="off">
+            <label for="homeSearchInput" class="visually-hidden">Search handmade products</label>
+            <input type="search" id="homeSearchInput" name="q" maxlength="60" placeholder="Search crochet, candles, cakes, shops..."
+              role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="homeSuggest">
+            <button type="submit">Search</button>
+          </form>
+          <ul class="search-suggest" id="homeSuggest" role="listbox" hidden></ul>
+          <div class="popular-searches"><span class="muted">Popular:</span>
+            <a href="html/featured-products.html?q=bouquet">bouquet</a>
+            <a href="html/featured-products.html?q=vanilla">vanilla</a>
+            <a href="html/featured-products.html?q=birthday">birthday</a>
+            <a href="html/featured-products.html?q=eid">eid</a>
+          </div>
+        </div>
+
         <div class="hero-highlights">
           <span class="hero-pill">🧶 100% Handmade</span>
           <span class="hero-pill">🎁 Custom Gift Baskets</span>
@@ -35,25 +52,25 @@
       <div class="hero-visual" aria-hidden="true">
         <div class="potli-collage">
           <a href="html/featured-products.html?category=crochet" class="collage-tile tile-rose">
-            <img src="images/Crochet.jpeg" alt="Crochet" class="tile-bg-img" onerror="this.remove();">
+            <img src="images/Crochet.jpeg" alt="Crochet" class="tile-bg-img" data-fallback="">
             <strong>Crochet</strong>
             <small>Everlasting blooms</small>
           </a>
 
           <a href="html/featured-products.html?category=candles" class="collage-tile tile-matcha">
-            <img src="images/Candles.jpg" alt="Scented Candles" class="tile-bg-img" onerror="this.remove();">
+            <img src="images/Candles.jpg" alt="Scented Candles" class="tile-bg-img" data-fallback="">
             <strong>Scented Candles</strong>
             <small>Cozy hand-poured</small>
           </a>
 
           <a href="html/featured-products.html?category=cakes" class="collage-tile tile-cream">
-            <img src="images/cake.jpg" alt="Cakes" class="tile-bg-img" onerror="this.remove();">
+            <img src="images/cake.jpg" alt="Cakes" class="tile-bg-img" data-fallback="">
             <strong>Cakes</strong>
             <small>Freshly Baked</small>
           </a>
 
           <a href="html/featured-products.html?category=paintings" class="collage-tile tile-blush">
-            <img src="images/paintings.jpg" alt="Paintings" class="tile-bg-img" onerror="this.remove();">
+            <img src="images/paintings.jpg" alt="Paintings" class="tile-bg-img" data-fallback="">
             <strong>Paintings</strong>
             <small>Original mini art</small>
           </a>
@@ -75,6 +92,17 @@
     <section class="home-section">
       <div class="section-heading-row">
         <div>
+          <span class="section-kicker">Loved by Buyers</span>
+          <h2>Best Sellers</h2>
+        </div>
+        <a href="html/featured-products.html?sort=best-selling" class="section-link">See all best sellers →</a>
+      </div>
+      <div id="homeBestSellers" class="wp-grid"></div>
+    </section>
+
+    <section class="home-section">
+      <div class="section-heading-row">
+        <div>
           <span class="section-kicker">Meet the Artisans</span>
           <h2>Featured Shops</h2>
         </div>
@@ -86,21 +114,30 @@
     <section class="home-section">
       <div class="section-heading-row">
         <div>
-          <span class="section-kicker">Curated Picks</span>
-          <h2>Featured Products</h2>
+          <span class="section-kicker">Highest Rated</span>
+          <h2>Top Rated Picks</h2>
         </div>
-        <a href="html/featured-products.html" class="section-link">See all treasures →</a>
+        <a href="html/featured-products.html?sort=top-rated" class="section-link">See all treasures →</a>
       </div>
-      <div id="homeFeaturedProducts" class="featured-products-grid"></div>
+      <div id="homeFeaturedProducts" class="wp-grid"></div>
+    </section>
+    <section class="home-section" id="recentSection" hidden>
+      <div class="section-heading-row">
+        <div>
+          <span class="section-kicker">Pick up where you left off</span>
+          <h2>Recently Viewed</h2>
+        </div>
+      </div>
+      <div id="homeRecent" class="wp-grid"></div>
     </section>
   </main>
 
   <div id="footer"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/core.js"></script>
   <script src="js/catalog.js"></script>
   <script src="js/common.js"></script>
   <script src="js/home.js"></script>
-  <script src="js/member2-helpers.js"></script>
 </body>
 </html>

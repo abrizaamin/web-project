@@ -7,40 +7,48 @@
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="../css/features.css">
 </head>
 <body>
   <div id="navbar"></div>
 
   <main class="auth-wrap">
     <aside class="auth-side">
-      <p class="hand">welcome, maker or gifter</p>
+      <p class="hand">welcome, gifter</p>
       <h2>Join the handmade community</h2>
       <ul>
-        <li>Buyers: discover gifts from small shops</li>
-        <li>Sellers: open your shop in minutes</li>
+        <li>Discover gifts from small Pakistani shops</li>
+        <li>Save favourites to your wishlist</li>
         <li>Let the Gift Planner pick for you</li>
       </ul>
+      <p><strong>Are you a maker?</strong> <a href="seller-register.html">Register as a seller</a> instead.</p>
     </aside>
 
-    <form id="signupForm" class="auth-card" novalidate>
+    <form id="signupForm" class="auth-card" novalidate autocomplete="on">
       <h2>Create your account</h2>
-      <p class="sub">Choose how you want to use the site.</p>
+      <p class="sub">Buyer account. Sellers please use <a href="seller-register.html">seller registration</a>.</p>
 
-      <div class="role-pick">
-        <div><input type="radio" name="role" id="roleBuyer" value="buyer" checked>
-          <label for="roleBuyer">Buyer<small>I want to shop</small></label></div>
-        <div><input type="radio" name="role" id="roleSeller" value="seller">
-          <label for="roleSeller">Seller<small>I make and sell</small></label></div>
-      </div>
-
-      <div class="field"><label for="name">Full name</label><input type="text" id="name" required></div>
-      <div class="field"><label for="email">Email</label><input type="email" id="email" required></div>
-      <div class="field"><label for="password">Password (min 6 characters)</label><input type="password" id="password" minlength="6" required></div>
-      <div class="field"><label for="confirm">Confirm password</label><input type="password" id="confirm" required></div>
+      <div class="field"><label for="name">Full name</label>
+        <input type="text" id="name" maxlength="60" autocomplete="name" required>
+        <span class="field-msg" id="nameMsg"></span></div>
+      <div class="field"><label for="email">Email</label>
+        <input type="email" id="email" maxlength="100" autocomplete="email" required>
+        <span class="field-msg" id="emailMsg"></span></div>
+      <div class="field"><label for="phone">Mobile number</label>
+        <input type="tel" id="phone" maxlength="15" inputmode="tel" placeholder="03001234567" autocomplete="tel" required>
+        <span class="field-msg" id="phoneMsg"></span></div>
+      <div class="field"><label for="password">Password</label>
+        <input type="password" id="password" maxlength="64" autocomplete="new-password" required>
+        <div class="pw-meter" id="pwMeter" aria-hidden="true"><span></span></div>
+        <span class="field-hint">8+ characters with capital, small letter, number and symbol.</span>
+        <button type="button" class="pw-toggle" data-toggle-pw="password">Show password</button>
+        <span class="field-msg" id="passwordMsg"></span></div>
+      <div class="field"><label for="confirm">Confirm password</label>
+        <input type="password" id="confirm" maxlength="64" autocomplete="new-password" required>
+        <span class="field-msg" id="confirmMsg"></span></div>
+      <label class="check-line"><input type="checkbox" id="terms"> I agree to the terms of use and privacy policy.</label>
 
       <button type="submit" class="btn-main">Create account</button>
-      <p class="divider">or</p>
-      <button type="button" class="btn-google" onclick="alert('Google sign-in will be added in Phase 2')">Continue with Google</button>
       <p id="error" class="form-error" role="alert"></p>
       <p class="switch">Already have an account? <a href="login.html">Log in</a></p>
     </form>
@@ -49,6 +57,7 @@
   <div id="footer"></div>
 
   <script src="../js/data.js"></script>
+  <script src="../js/core.js"></script>
   <script src="../js/common.js"></script>
   <script src="../js/auth.js"></script>
 </body>

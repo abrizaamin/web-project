@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="../css/features.css">
 </head>
 <body>
   <div id="navbar"></div>
@@ -23,28 +24,49 @@
 
     <section class="panel">
       <h2>Account details</h2>
-      <form id="nameForm" class="inline-form">
-        <input type="text" id="editName" aria-label="Full name" required>
-        <button type="submit" class="btn-sm">Save name</button>
+      <form id="nameForm" class="form-grid" novalidate>
+        <input type="text" id="editName" aria-label="Full name" maxlength="60" required>
+        <input type="tel" id="editPhone" aria-label="Mobile number" maxlength="15" placeholder="03001234567" required>
+        <button type="submit" class="btn-sm">Save details</button>
       </form>
+      <p class="form-error" id="nameMsg" role="alert"></p>
     </section>
 
     <section class="panel">
       <h2>Saved addresses</h2>
       <div id="addressList" class="addr-grid"></div>
-      <form id="addrForm" class="form-grid">
-        <input type="text" id="aLabel" placeholder="Label (Home, Office)" required>
-        <input type="text" id="aPhone" placeholder="Phone (03xx xxxxxxx)" required>
-        <input type="text" id="aStreet" class="full" placeholder="Street address" required>
+      <form id="addrForm" class="form-grid" novalidate>
+        <input type="text" id="aLabel" placeholder="Label (Home, Office)" maxlength="30" required>
+        <input type="tel" id="aPhone" placeholder="Phone (03xx xxxxxxx)" maxlength="15" required>
+        <input type="text" id="aStreet" class="full" placeholder="House #, Street, Area" maxlength="150" required>
         <select id="aCity" aria-label="City"></select>
         <button type="submit" class="btn-sm">Add address</button>
       </form>
+      <p class="form-error" id="addrMsg" role="alert"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Change password</h2>
+      <form id="pwForm" class="form-grid" novalidate>
+        <input type="password" id="pwCurrent" placeholder="Current password" maxlength="64" autocomplete="current-password" required>
+        <input type="password" id="pwNew" placeholder="New password" maxlength="64" autocomplete="new-password" required>
+        <input type="password" id="pwConfirm" placeholder="Confirm new password" maxlength="64" autocomplete="new-password" required>
+        <button type="submit" class="btn-sm">Update password</button>
+      </form>
+      <p class="muted" style="font-size:.85rem;">8+ characters with capital, small letter, number and symbol.</p>
+      <p class="form-error" id="pwMsg" role="alert"></p>
+    </section>
+
+    <section class="panel">
+      <h2>Quick links</h2>
+      <p><a href="orders.html">Order history</a> · <a href="wishlist.html">Wishlist</a> · <a href="cart.html">Cart</a></p>
     </section>
   </main>
 
   <div id="footer"></div>
 
   <script src="../js/data.js"></script>
+  <script src="../js/core.js"></script>
   <script src="../js/common.js"></script>
   <script src="../js/auth.js"></script>
   <script src="../js/profile.js"></script>

@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/seller.css">
+  <link rel="stylesheet" href="../css/features.css">
 </head>
 <body data-back="seller-products.html" data-back-label="Back to my products">
   <div id="navbar"></div>
@@ -22,11 +23,12 @@
         </div>
       </div>
 
-      <form id="productForm" class="stitched-card">
+      <div id="productFormAlert" style="margin-bottom:1rem;"></div>
+      <form id="productForm" class="stitched-card" novalidate>
         <div class="form-grid">
           <div class="field">
             <label for="prodTitle">Product Title *</label>
-            <input class="input" type="text" id="prodTitle" required placeholder="e.g. Crochet Tulip Bouquet">
+            <input class="input" type="text" id="prodTitle" maxlength="80" required placeholder="e.g. Crochet Tulip Bouquet">
           </div>
 
           <div class="field">
@@ -35,43 +37,54 @@
           </div>
 
           <div class="field">
+            <label for="prodSubcategory">Subcategory *</label>
+            <select class="select" id="prodSubcategory"></select>
+          </div>
+
+          <div class="field">
             <label for="prodPrice">Price (PKR) *</label>
-            <input class="input" type="number" id="prodPrice" min="1" required placeholder="e.g. 1500">
+            <input class="input" type="number" id="prodPrice" min="50" max="500000" step="1" required placeholder="e.g. 1500">
           </div>
 
           <div class="field">
             <label for="prodStock">Available Stock *</label>
-            <input class="input" type="number" id="prodStock" min="0" required placeholder="e.g. 10">
+            <input class="input" type="number" id="prodStock" min="0" max="9999" step="1" required placeholder="e.g. 10">
           </div>
 
           <div class="field">
             <label for="prodReadyDays">Ready in (Days) *</label>
-            <input class="input" type="number" id="prodReadyDays" min="1" value="3" required>
+            <input class="input" type="number" id="prodReadyDays" min="1" max="60" value="3" required>
           </div>
 
-          <div class="field">
-            <label for="prodImage">Image Path(s) (comma-separated)</label>
-            <input class="input" type="text" id="prodImage" placeholder="images/products/p17.jpg">
+          <div class="field full-span">
+            <label for="prodImageFiles">Product Photos * (up to 4, JPG/PNG/WEBP, max 5 MB each)</label>
+            <input class="input" type="file" id="prodImageFiles" accept="image/jpeg,image/png,image/webp" multiple>
+            <div class="img-previews" id="prodImagePreviews"></div>
           </div>
 
           <div class="field">
             <label for="prodColors">Color Options (comma-separated, optional)</label>
-            <input class="input" type="text" id="prodColors" placeholder="e.g. Pink, Yellow, Cream">
+            <input class="input" type="text" id="prodColors" maxlength="200" placeholder="e.g. Pink, Yellow, Cream">
           </div>
 
           <div class="field">
             <label for="prodSizes">Size Options (comma-separated, optional)</label>
-            <input class="input" type="text" id="prodSizes" placeholder="e.g. Small, Medium, Large">
+            <input class="input" type="text" id="prodSizes" maxlength="200" placeholder="e.g. Small, Medium, Large">
           </div>
 
           <div class="field full-span">
-            <label for="prodTags">Search &amp; AI Planner Tags (comma-separated)</label>
-            <input class="input" type="text" id="prodTags" placeholder="e.g. flowers, birthday, cute, pink">
+            <label for="prodTags">Search &amp; AI Planner Tags (comma-separated, max 10)</label>
+            <input class="input" type="text" id="prodTags" maxlength="300" placeholder="e.g. flowers, birthday, cute, pink">
           </div>
 
           <div class="field full-span">
-            <label for="prodDescription">Description *</label>
-            <textarea class="textarea" id="prodDescription" required placeholder="Describe materials, dimensions, and care instructions..."></textarea>
+            <label for="prodDescription">Description * (20-1500 characters)</label>
+            <textarea class="textarea" id="prodDescription" maxlength="1500" required placeholder="Describe materials, dimensions, and care instructions..."></textarea>
+          </div>
+
+          <div class="field full-span">
+            <label>Product Details (shown in the "Details" tab, fill what applies)</label>
+            <div class="details-grid" id="prodDetails"></div>
           </div>
 
           <div class="field full-span">
@@ -93,6 +106,8 @@
   <div id="footer"></div>
 
   <script src="../js/data.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/catalog.js"></script>
   <script src="../js/common.js"></script>
   <script src="../js/seller.js"></script>
 </body>

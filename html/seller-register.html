@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Become a Seller | __SITE__</title>
+  <link rel="stylesheet" href="../css/theme.css">
+  <link rel="stylesheet" href="../css/layout.css">
+  <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="../css/features.css">
+</head>
+<body>
+  <div id="navbar"></div>
+
+  <main class="sr-shell">
+    <div class="sr-intro">
+      <p class="script" style="font-size:1.5rem;margin:0;">sell your handmade craft</p>
+      <h1 style="font-size:clamp(2rem,5vw,2.8rem);">Seller Registration</h1>
+      <p class="muted">Every seller is verified by our team before their shop goes live. This keeps buyers safe.
+        Keep your CNIC and bank details ready. It takes about 5 minutes.</p>
+    </div>
+
+    <ol class="sr-steps" id="srSteps">
+      <li class="is-active">Account</li>
+      <li>Business</li>
+      <li>Identity (CNIC)</li>
+      <li>Bank &amp; Submit</li>
+    </ol>
+
+    <form id="sellerRegForm" class="sr-card" novalidate autocomplete="on">
+      <!-- STEP 1 -->
+      <section class="sr-step" data-step="0">
+        <h2>1. Account details</h2>
+        <div class="sr-grid">
+          <div class="field full"><label for="srName">Full name (as on CNIC)</label>
+            <input class="input" id="srName" maxlength="60" autocomplete="name">
+            <span class="field-msg" id="srNameMsg"></span></div>
+          <div class="field"><label for="srEmail">Email</label>
+            <input class="input" type="email" id="srEmail" maxlength="100" autocomplete="email">
+            <span class="field-msg" id="srEmailMsg"></span></div>
+          <div class="field"><label for="srPhone">Mobile number</label>
+            <input class="input" type="tel" id="srPhone" maxlength="15" inputmode="tel" placeholder="03001234567" autocomplete="tel">
+            <span class="field-hint">Used for order alerts. Must be registered on your CNIC.</span>
+            <span class="field-msg" id="srPhoneMsg"></span></div>
+          <div class="field"><label for="srPassword">Password</label>
+            <input class="input" type="password" id="srPassword" maxlength="64" autocomplete="new-password">
+            <div class="pw-meter" id="srPwMeter" aria-hidden="true"><span></span></div>
+            <span class="field-hint">8+ characters with capital, small letter, number and symbol.</span>
+            <button type="button" class="pw-toggle" data-toggle-pw="srPassword">Show password</button>
+            <span class="field-msg" id="srPasswordMsg"></span></div>
+          <div class="field"><label for="srConfirm">Confirm password</label>
+            <input class="input" type="password" id="srConfirm" maxlength="64" autocomplete="new-password">
+            <span class="field-msg" id="srConfirmMsg"></span></div>
+        </div>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="sr-step" data-step="1" hidden>
+        <h2>2. Business details</h2>
+        <div class="sr-grid">
+          <div class="field"><label for="srShopName">Shop name</label>
+            <input class="input" id="srShopName" maxlength="40" placeholder="e.g. Crochet Corner">
+            <span class="field-hint">3-40 characters. Buyers will see this name.</span>
+            <span class="field-msg" id="srShopNameMsg"></span></div>
+          <div class="field"><label for="srCategory">Main category</label>
+            <select class="select" id="srCategory"></select>
+            <span class="field-msg" id="srCategoryMsg"></span></div>
+          <div class="field full"><span style="font-weight:800;font-size:.9rem;color:var(--maroon);">Business type</span>
+            <div class="radio-cards" role="radiogroup" aria-label="Business type">
+              <label><input type="radio" name="srBizType" value="individual" checked> Individual / home-based</label>
+              <label><input type="radio" name="srBizType" value="company"> Registered business</label>
+            </div></div>
+          <div class="field" id="srNtnWrap" hidden><label for="srNtn">NTN number</label>
+            <input class="input" id="srNtn" maxlength="9" placeholder="1234567-8">
+            <span class="field-msg" id="srNtnMsg"></span></div>
+          <div class="field"><label for="srCity">Shop city</label>
+            <select class="select" id="srCity"></select>
+            <span class="field-msg" id="srCityMsg"></span></div>
+          <div class="field full"><label for="srAddress">Pickup / business address</label>
+            <input class="input" id="srAddress" maxlength="150" placeholder="House/Shop #, Street, Area" autocomplete="street-address">
+            <span class="field-hint">Courier will pick up parcels from here.</span>
+            <span class="field-msg" id="srAddressMsg"></span></div>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="sr-step" data-step="2" hidden>
+        <h2>3. Identity verification</h2>
+        <p class="muted">Your CNIC is only seen by our verification team. It is never shown to buyers.</p>
+        <div class="sr-grid">
+          <div class="field"><label for="srCnic">CNIC number</label>
+            <input class="input" id="srCnic" maxlength="15" inputmode="numeric" placeholder="35202-1234567-1">
+            <span class="field-msg" id="srCnicMsg"></span></div>
+          <div class="field"><label for="srDob">Date of birth</label>
+            <input class="input" type="date" id="srDob">
+            <span class="field-hint">You must be 18 or older to sell.</span>
+            <span class="field-msg" id="srDobMsg"></span></div>
+          <div class="field"><label for="srCnicFront">CNIC front photo</label>
+            <div class="upload-box"><input type="file" id="srCnicFront" accept="image/jpeg,image/png,image/webp">
+              <div id="srCnicFrontPreview"></div></div>
+            <span class="field-msg" id="srCnicFrontMsg"></span></div>
+          <div class="field"><label for="srCnicBack">CNIC back photo</label>
+            <div class="upload-box"><input type="file" id="srCnicBack" accept="image/jpeg,image/png,image/webp">
+              <div id="srCnicBackPreview"></div></div>
+            <span class="field-msg" id="srCnicBackMsg"></span></div>
+        </div>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="sr-step" data-step="3" hidden>
+        <h2>4. Bank account &amp; submit</h2>
+        <p class="muted">Payments for your COD orders will be sent to this account. Account title must match your CNIC name.</p>
+        <div class="sr-grid">
+          <div class="field"><label for="srBank">Bank</label>
+            <select class="select" id="srBank"></select>
+            <span class="field-msg" id="srBankMsg"></span></div>
+          <div class="field"><label for="srAccTitle">Account title</label>
+            <input class="input" id="srAccTitle" maxlength="60">
+            <span class="field-msg" id="srAccTitleMsg"></span></div>
+          <div class="field full"><label for="srIban">IBAN</label>
+            <input class="input" id="srIban" maxlength="34" placeholder="PK36SCBL0000001123456702" autocomplete="off">
+            <span class="field-hint">24 characters starting with PK. Find it in your bank app or cheque book.</span>
+            <span class="field-msg" id="srIbanMsg"></span></div>
+        </div>
+
+        <h3 style="margin-top:1rem;">Review your application</h3>
+        <table class="review-table"><tbody id="srReview"></tbody></table>
+
+        <div class="terms-box" style="margin-top:1rem;" tabindex="0">
+          <strong>Seller terms (summary)</strong>
+          <ul>
+            <li>I only sell items that I make or curate myself and that are legal to sell in Pakistan.</li>
+            <li>I will ship orders within the "ready in" days I set, and keep stock updated.</li>
+            <li>The information and documents I submit are true. Fake documents lead to permanent ban.</li>
+            <li>Whimsy Potli may suspend my shop if buyers report fraud or repeated problems.</li>
+          </ul>
+        </div>
+        <label class="check-line" style="margin-top:.75rem;"><input type="checkbox" id="srTerms"> I have read and agree to the seller terms.</label>
+        <span class="field-msg" id="srTermsMsg"></span>
+      </section>
+
+      <p id="srError" class="form-error" role="alert"></p>
+      <div class="sr-actions">
+        <button type="button" class="btn btn-outline" id="srBack" hidden>&larr; Back</button>
+        <span></span>
+        <button type="button" class="btn btn-primary" id="srNext">Next &rarr;</button>
+        <button type="submit" class="btn btn-matcha" id="srSubmit" hidden>Submit application</button>
+      </div>
+      <p class="auth-alt">Already registered? <a href="login.html">Log in</a></p>
+    </form>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/common.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/seller-register.js"></script>
+</body>
+</html>

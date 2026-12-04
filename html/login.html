@@ -3,10 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Log in | __SITE__</title>
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/auth.css">
+  <link rel="stylesheet" href="../css/features.css">
 </head>
 <body>
   <div id="navbar"></div>
@@ -16,30 +18,33 @@
       <p class="hand">good to see you again</p>
       <h2>Your handmade picks are waiting</h2>
       <ul>
-        <li>Check your cart and orders</li>
+        <li>Check your cart, wishlist and orders</li>
         <li>Sellers: manage products and orders</li>
       </ul>
     </aside>
 
-    <form id="loginForm" class="auth-card" novalidate>
+    <form id="loginForm" class="auth-card" novalidate autocomplete="on">
       <h2>Log in</h2>
-      <p class="sub">Test login: buyer@test.com / 1234</p>
+      <p class="sub">Demo: buyer@test.com / Buyer@123 &nbsp;·&nbsp; seller@test.com / Seller@123</p>
 
-      <div class="field"><label for="email">Email</label><input type="email" id="email" required></div>
-      <div class="field"><label for="password">Password</label><input type="password" id="password" required></div>
+      <div class="field"><label for="email">Email</label><input type="email" id="email" maxlength="100" autocomplete="username" required></div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input type="password" id="password" maxlength="64" autocomplete="current-password" required>
+        <button type="button" class="pw-toggle" data-toggle-pw="password">Show password</button>
+      </div>
 
       <button type="submit" class="btn-main">Log in</button>
-      <p class="divider">or</p>
-      <button type="button" class="btn-google" onclick="alert('Google sign-in will be added in Phase 2')">Continue with Google</button>
       <p id="error" class="form-error" role="alert"></p>
-      <p class="switch"><a href="#" onclick="alert('Coming in Phase 2');return false;">Forgot password?</a><br>
-        New here? <a href="signup.html">Create an account</a></p>
+      <p class="switch">New here? <a href="signup.html">Create a buyer account</a><br>
+        Want to sell? <a href="seller-register.html">Register as a seller</a></p>
     </form>
   </main>
 
   <div id="footer"></div>
 
   <script src="../js/data.js"></script>
+  <script src="../js/core.js"></script>
   <script src="../js/common.js"></script>
   <script src="../js/auth.js"></script>
 </body>

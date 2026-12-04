@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/products.css">
+  <link rel="stylesheet" href="../css/features.css">
 </head>
 <body>
   <div id="navbar"></div>
@@ -16,7 +17,7 @@
       <div class="banner-left" aria-hidden="true"></div>
 
       <div class="banner-center">
-        <h1>Featured Products</h1>
+        <h1 id="fpHeading">All Products</h1>
         <span class="catalog-kicker">All Handmade Treasures</span>
       </div>
 
@@ -26,71 +27,88 @@
     </header>
 
     <div class="catalog-layout">
-      <aside id="featuredFilterSidebar" class="filter-sidebar" aria-label="Filter and sort featured products">
-        <div class="sidebar-top">
-          <h2>Refine Search</h2>
-          <button type="button" id="fpResetBtn" class="btn-reset-link">Reset all</button>
-        </div>
-
-        <div class="field-block">
-          <label for="fpKeywordInput">Keyword or Tag</label>
-          <input
-            type="search"
-            id="fpKeywordInput"
-            placeholder="Sunflower, candle, cake..."
-          >
-        </div>
-
-        <div class="field-block">
-          <label for="fpCategorySelect">Category</label>
-          <select id="fpCategorySelect">
-            <option value="">All Categories</option>
-          </select>
-        </div>
-
-        <div class="field-block">
-          <label for="fpSubcategorySelect">Subcategory</label>
-          <select id="fpSubcategorySelect">
-            <option value="">All Subcategories</option>
-          </select>
-        </div>
-
-        <div class="field-block">
-          <label>Price Range (PKR)</label>
-          <div class="price-pair">
-            <input type="number" id="fpMinPrice" min="0" step="50" placeholder="Min">
-            <span class="price-dash">–</span>
-            <input type="number" id="fpMaxPrice" min="0" step="50" placeholder="Max">
+      <div>
+        <button type="button" class="btn btn-outline filter-toggle-btn" id="fpFilterToggle" aria-controls="featuredFilterSidebar" aria-expanded="false">☰ Filters</button>
+        <aside id="featuredFilterSidebar" class="filter-sidebar is-collapsed" aria-label="Filter and sort products">
+          <div class="sidebar-top">
+            <h2>Refine Search</h2>
+            <button type="button" id="fpResetBtn" class="btn-reset-link">Reset all</button>
           </div>
-        </div>
 
-        <div class="field-block">
-          <label for="fpCitySelect">Deliverable City</label>
-          <select id="fpCitySelect">
-            <option value="">Any City</option>
-          </select>
-        </div>
+          <div class="field-block">
+            <label for="fpKeywordInput">Search</label>
+            <input type="search" id="fpKeywordInput" maxlength="60" placeholder="Sunflower, candle, cake...">
+          </div>
 
-        <div class="field-block">
-          <label for="fpSortSelect">Sort By</label>
-          <select id="fpSortSelect">
-            <option value="newest">Newest</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-          </select>
-        </div>
-      </aside>
+          <div class="field-block">
+            <label for="fpCategorySelect">Category</label>
+            <select id="fpCategorySelect"><option value="">All Categories</option></select>
+          </div>
 
-      <section id="featuredProductsGrid" class="catalog-grid" aria-live="polite"></section>
+          <div class="field-block">
+            <label for="fpSubcategorySelect">Subcategory</label>
+            <select id="fpSubcategorySelect"><option value="">All Subcategories</option></select>
+          </div>
+
+          <div class="field-block">
+            <label for="fpShopSelect">Shop</label>
+            <select id="fpShopSelect"><option value="">All Shops</option></select>
+          </div>
+
+          <div class="field-block">
+            <label>Price Range (PKR)</label>
+            <div class="price-pair">
+              <input type="number" id="fpMinPrice" min="0" step="50" placeholder="Min" aria-label="Minimum price">
+              <span class="price-dash">–</span>
+              <input type="number" id="fpMaxPrice" min="0" step="50" placeholder="Max" aria-label="Maximum price">
+            </div>
+          </div>
+
+          <div class="field-block">
+            <label for="fpCitySelect">Delivers to City</label>
+            <select id="fpCitySelect"><option value="">Any City</option></select>
+          </div>
+
+          <div class="field-block">
+            <label for="fpRatingSelect">Customer Rating</label>
+            <select id="fpRatingSelect">
+              <option value="">Any rating</option>
+              <option value="4">4★ &amp; above</option>
+              <option value="3">3★ &amp; above</option>
+            </select>
+          </div>
+
+          <div class="field-block">
+            <label class="check-line"><input type="checkbox" id="fpInStock"> In stock only</label>
+          </div>
+
+          <div class="field-block">
+            <label for="fpSortSelect">Sort By</label>
+            <select id="fpSortSelect">
+              <option value="relevance">Recommended</option>
+              <option value="best-selling">Best Selling</option>
+              <option value="top-rated">Top Rated</option>
+              <option value="newest">Newest</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </div>
+        </aside>
+      </div>
+
+      <section aria-live="polite">
+        <div class="active-filters" id="fpActiveFilters"></div>
+        <div id="featuredProductsGrid" class="wp-grid"></div>
+      </section>
     </div>
   </main>
 
   <div id="footer"></div>
 
   <script src="../js/data.js"></script>
+  <script src="../js/core.js"></script>
   <script src="../js/catalog.js"></script>
   <script src="../js/common.js"></script>
   <script src="../js/featured-products.js"></script>
-  <script src="../js/member2-helpers.js"></script>
 </body>
 </html>

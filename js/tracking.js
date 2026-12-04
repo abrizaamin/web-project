@@ -50,9 +50,11 @@ function renderTrackingPage() {
 
   const currentIdx = Math.max(0, statuses.indexOf(order.status));
 
-  const stepperHtml = statuses.map((step, idx) => {
+  const cancelled = order.status === "Cancelled";
+  const stepperHtml = cancelled ? `<div class="alert alert-error">This order was cancelled. Any stock was returned to the shop.</div>` : statuses.map((step, idx) => {
     let cls = "step-item";
-    if (idx < currentIdx) cls += " done";
+    if (order.status === "Delivered" && idx === currentIdx) cls += " done";
+    else if (idx < currentIdx) cls += " done";
     else if (idx === currentIdx) cls += " current";
 
     return `
@@ -90,7 +92,7 @@ function renderTrackingPage() {
           </div>
         </div>
         <div class="order-badges">
-          <span class="badge badge-stock">${escapeHtml(order.status)}</span>
+          <span class="badge ${cancelled ? "badge-cancel" : "badge-stock"}">${escapeHtml(order.status)}</span>
           <span class="badge ${order.paymentStatus === "paid" ? "badge-stock" : "badge-made"}">
             ${escapeHtml((order.paymentMethod || "cod").toUpperCase())} (${escapeHtml(order.paymentStatus || "pending")})
           </span>
@@ -116,6 +118,12 @@ function renderTrackingPage() {
           <p class="muted">Phone: ${escapeHtml(order.address ? order.address.phone : "")}</p>
         </div>
       </div>
+
+      ${Array.isArray(order.history) && order.history.length ? `
+      <div style="margin-top: 1.5rem;">
+        <h3 style="margin-bottom: 0.6rem;">Order Timeline</h3>
+        <ul class="order-items-list">${order.history.map(h => `<li class="order-item-row"><span>${escapeHtml(h.status)}</span><span class="muted">${escapeHtml(new Date(h.at).toLocaleString("en-PK"))}</span></li>`).join("")}</ul>
+      </div>` : ""}
 
       <div style="margin-top: 1.5rem;">
         <h3 style="margin-bottom: 0.6rem;">Items in This Parcel</h3>

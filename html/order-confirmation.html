@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/orders.css">
+  <link rel="stylesheet" href="../css/features.css">
 </head>
 <body data-back="orders.html" data-back-label="View all my orders">
   <div id="navbar"></div>
@@ -31,100 +32,8 @@
   <div id="footer"></div>
 
   <script src="../js/data.js"></script>
+  <script src="../js/core.js"></script>
   <script src="../js/common.js"></script>
-  <script src="../js/cart.js"></script>
-  <script>
-    requireLogin();
-
-    document.addEventListener("DOMContentLoaded", () => {
-      const user = getCurrentUser();
-      if (!user) return;
-
-      const params = new URLSearchParams(window.location.search);
-      const idsParam = params.get("ids") || "";
-      const targetIds = idsParam.split(",").map(s => s.trim()).filter(Boolean);
-
-      const allOrders = getOrders().filter(o => o.userId === user.id);
-      const matched = targetIds.length > 0
-        ? allOrders.filter(o => targetIds.includes(o.id))
-        : allOrders.slice(0, 1);
-
-      const listEl = document.getElementById("confirmedOrdersList");
-      const subtextEl = document.getElementById("confirmSubtext");
-      const emailNoticeEl = document.getElementById("emailSentNotice");
-
-      if (matched.length === 0) {
-        listEl.innerHTML = `
-          <div class="empty-orders">
-            <h2>No recent order found</h2>
-            <p class="muted">You can view all your past purchases on your orders page.</p>
-            <a href="orders.html" class="btn btn-primary" style="margin-top: 0.75rem;">Go to My Orders</a>
-          </div>`;
-        return;
-      }
-
-      if (emailNoticeEl) {
-        const userEmail = user.email || "your registered email";
-        emailNoticeEl.style.display = "block";
-        emailNoticeEl.innerHTML = `
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
-            <span>📧 Order confirmation email sent to <strong>${escapeHtml(userEmail)}</strong>.</span>
-            <button type="button" id="resendEmailBtn" class="btn btn-outline" style="padding: 0.3rem 0.75rem; font-size: 0.85rem;">Resend Email</button>
-          </div>`;
-
-        document.getElementById("resendEmailBtn").addEventListener("click", (e) => {
-          e.target.textContent = "Sent ✓";
-          e.target.disabled = true;
-        });
-      }
-
-      if (matched.length > 1) {
-        subtextEl.textContent = `Because your cart had items from ${matched.length} shops, we created ${matched.length} separate orders so each maker can ship directly to you.`;
-      }
-
-      listEl.innerHTML = matched.map(order => {
-        const shop = getLiveShop(order.shopId) || { name: "Handmade Shop" };
-        const itemsHtml = (order.items || []).map(it => {
-          const varText = formatVariationText(it.variation);
-          return `
-            <div class="order-item-row">
-              <span>
-                <strong>${escapeHtml(it.title)}</strong> &times; ${Number(it.qty)}
-                ${varText ? `<br><small class="muted">${varText}</small>` : ""}
-              </span>
-              <strong>${formatPKR(it.price * it.qty)}</strong>
-            </div>`;
-        }).join("");
-
-        return `
-          <article class="order-card">
-            <div class="order-card-head">
-              <div>
-                <h2 class="order-id">Order #${escapeHtml(order.id)}</h2>
-                <div class="order-meta">Shop: <strong>${escapeHtml(shop.name)}</strong> &middot; Delivering to ${escapeHtml(order.address.city)}</div>
-              </div>
-              <div class="order-badges">
-                <span class="badge badge-stock">${escapeHtml(order.status)}</span>
-                <span class="badge badge-made">COD (Pending)</span>
-              </div>
-            </div>
-
-            <div class="order-items-list">${itemsHtml}</div>
-
-            ${order.giftMessage
-              ? `<div class="order-gift-note"><strong>Gift Note:</strong> "${escapeHtml(order.giftMessage)}"</div>`
-              : ""}
-
-            <div class="order-card-foot">
-              <div class="order-totals-mini">
-                Subtotal: ${formatPKR(order.subtotal)} + Delivery: ${formatPKR(order.deliveryCharge)} &middot;
-                Total: <strong>${formatPKR(order.total)}</strong>
-              </div>
-              <a href="tracking.html?id=${encodeURIComponent(order.id)}" class="btn btn-matcha">Track Order</a>
-            </div>
-          </article>`;
-      }).join("");
-    });
-  </script>
+  <script src="../js/order-confirmation.js"></script>
 </body>
 </html>

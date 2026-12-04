@@ -1,170 +1,125 @@
-document.title = document.title.replace(/_+SITE_+/, typeof SITE !== "undefined" ? SITE.name : "Whimsy Potli");
+/* home.js - Home page (Member 2): search with suggestions, categories, best sellers, shops, top rated, recently viewed.
+   FIX: pehle getProducts() home.js ke BAAD load hota tha, is liye shops/products khaali aate the. */
 (function () {
-  const p2ChipsContainer = document.getElementById("homeCategoryChips");
-  const p2ShopsContainer = document.getElementById("homeFeaturedShops");
-  const p2ProductsContainer = document.getElementById("homeFeaturedProducts");
+  const $ = (id) => document.getElementById(id);
 
-  function p2Slug(val) {
-    return String(val || "")
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+  /* ---------- Search with live suggestions ---------- */
+  const input = $("homeSearchInput");
+  const list = $("homeSuggest");
+  const form = $("homeSearchForm");
+  let activeIdx = -1;
+
+  function suggestions(q) {
+    const w = q.toLowerCase();
+    const prods = getVisibleProducts()
+      .filter((p) => p.title.toLowerCase().includes(w) || (p.tags || []).some((t) => t.startsWith(w)))
+      .slice(0, 6)
+      .map((p) => ({ href: `html/product.html?id=${encodeURIComponent(p.id)}`, label: p.title, hint: formatPKR(p.price) }));
+    const shops = getVisibleShops().filter((s) => s.name.toLowerCase().includes(w)).slice(0, 2)
+      .map((s) => ({ href: `html/shop.html?id=${encodeURIComponent(s.id)}`, label: s.name, hint: "Shop" }));
+    const cats = CATEGORIES.filter((c) => categoryLabel(c).toLowerCase().includes(w)).slice(0, 2)
+      .map((c) => ({ href: `html/featured-products.html?category=${encodeURIComponent(c)}`, label: `${categoryEmoji(c)} ${categoryLabel(c)}`, hint: "Category" }));
+    return [...cats, ...shops, ...prods];
   }
 
-  function p2GetEmoji(category) {
-    if (typeof CATEGORY_EMOJI !== "undefined" && CATEGORY_EMOJI) {
-      if (CATEGORY_EMOJI[category]) return CATEGORY_EMOJI[category];
-      const matchKey = Object.keys(CATEGORY_EMOJI).find(
-        (k) => p2Slug(k) === p2Slug(category)
-      );
-      if (matchKey) return CATEGORY_EMOJI[matchKey];
-    }
-    return "✨";
+  function closeList() {
+    list.hidden = true;
+    input.setAttribute("aria-expanded", "false");
+    activeIdx = -1;
   }
 
-  function p2GetSubcategoriesSafe(cat) {
-    if (!window.CatalogDemo || typeof window.CatalogDemo.getSubcategoriesForCategory !== "function") {
-      return [];
-    }
-    let subs = window.CatalogDemo.getSubcategoriesForCategory(cat) || [];
-    if (!subs.length && window.CatalogDemo.SUBCATEGORIES_BY_CATEGORY) {
-      const target = p2Slug(cat);
-      const matchedKey = Object.keys(window.CatalogDemo.SUBCATEGORIES_BY_CATEGORY).find(
-        (key) => p2Slug(key) === target || p2Slug(key).startsWith(target) || target.startsWith(p2Slug(key))
-      );
-      if (matchedKey) {
-        subs = window.CatalogDemo.SUBCATEGORIES_BY_CATEGORY[matchedKey] || [];
+  function renderList() {
+    const q = cleanText(input.value, 60);
+    if (q.length < 2) { closeList(); return; }
+    const items = suggestions(q);
+    list.innerHTML = items.length
+      ? items.map((it, i) => `<li role="option" id="sug${i}"><a href="${esc(it.href)}"><span>${esc(it.label)}</span><small>${esc(it.hint)}</small></a></li>`).join("")
+        + `<li role="option"><a href="html/featured-products.html?q=${encodeURIComponent(q)}"><span>See all results for “${esc(q)}”</span><small>↵</small></a></li>`
+      : `<li><span class="none">No matches. Press Enter to search anyway.</span></li>`;
+    list.hidden = false;
+    input.setAttribute("aria-expanded", "true");
+    activeIdx = -1;
+  }
+
+  if (input && list && form) {
+    input.addEventListener("input", renderList);
+    input.addEventListener("keydown", (e) => {
+      const links = Array.from(list.querySelectorAll("a"));
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        if (!links.length) return;
+        e.preventDefault();
+        activeIdx = (activeIdx + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
+        links.forEach((a, i) => a.classList.toggle("is-active", i === activeIdx));
+        input.setAttribute("aria-activedescendant", links[activeIdx].parentElement.id || "");
+      } else if (e.key === "Enter" && activeIdx >= 0 && links[activeIdx]) {
+        e.preventDefault();
+        window.location.href = links[activeIdx].getAttribute("href");
+      } else if (e.key === "Escape") {
+        closeList();
       }
-    }
-    return subs;
-  }
-
-  function p2RenderCategoryChips() {
-    if (!p2ChipsContainer || typeof CATEGORIES === "undefined" || !Array.isArray(CATEGORIES)) return;
-    p2ChipsContainer.innerHTML = "";
-
-    const allSubchips = [];
-
-    CATEGORIES.forEach((cat) => {
-      const link = document.createElement("a");
-      link.href = `html/featured-products.html?category=${encodeURIComponent(cat)}`;
-      link.className = "p2-category-chip";
-      link.textContent = `${p2GetEmoji(cat)} ${cat}`;
-      p2ChipsContainer.appendChild(link);
-
-      p2GetSubcategoriesSafe(cat).forEach((sub) => {
-        allSubchips.push({ cat, sub });
-      });
     });
-
-    if (allSubchips.length) {
-      let subRow = document.getElementById("homeSubcategoryChips");
-      if (!subRow) {
-        subRow = document.createElement("div");
-        subRow.id = "homeSubcategoryChips";
-        subRow.className = "home-subchips-row";
-        subRow.setAttribute("aria-label", "Popular subcategories");
-        p2ChipsContainer.insertAdjacentElement("afterend", subRow);
-      }
-      subRow.innerHTML = "";
-
-      allSubchips.forEach(({ cat, sub }) => {
-        const subLink = document.createElement("a");
-        subLink.href = `html/featured-products.html?category=${encodeURIComponent(cat)}&sub=${encodeURIComponent(sub.id)}`;
-        subLink.className = "p2-home-subchip";
-        const imgHtml = sub.image
-          ? `<img src="${sub.image}" alt="${sub.name}" class="p2-home-subchip-img">`
-          : `<span>${sub.emoji || "✨"}</span>`;
-        subLink.innerHTML = `${imgHtml}<span>${sub.name}</span>`;
-
-        const imgEl = subLink.querySelector(".p2-home-subchip-img");
-        if (imgEl) {
-          imgEl.addEventListener("error", () => {
-            imgEl.replaceWith(Object.assign(document.createElement("span"), { textContent: sub.emoji || "✨" }));
-          });
-        }
-
-        subRow.appendChild(subLink);
-      });
-    }
-  }
-
-  function p2RenderFeaturedShops() {
-    if (!p2ShopsContainer || typeof getShops !== "function") return;
-    const shops = getShops().slice(0, 3);
-    p2ShopsContainer.innerHTML = "";
-
-    shops.forEach((shop) => {
-      const groups =
-        window.CatalogDemo && typeof window.CatalogDemo.buildShopCatalogGroups === "function"
-          ? window.CatalogDemo.buildShopCatalogGroups(shop.id)
-          : [];
-
-      const catChipsHtml = groups.length
-        ? groups
-            .map(
-              (g) =>
-                `<a href="html/featured-products.html?category=${encodeURIComponent(g.category)}" class="p2-shop-cat-chip">${p2GetEmoji(g.category)} ${g.category}</a>`
-            )
-            .join("")
-        : `<span class="p2-shop-cat-chip">✨ Handmade</span>`;
-
-      const card = document.createElement("article");
-      card.className = "p2-shop-card";
-      card.innerHTML = `
-        <div>
-          <h3>${shop.name}</h3>
-          <span class="p2-shop-city">📍 ${shop.city || "Pakistan"}</span>
-          <div class="p2-shop-cat-chips">${catChipsHtml}</div>
-          <p>${shop.about || ""}</p>
-        </div>
-        <a href="html/shop.html?id=${encodeURIComponent(shop.id)}" class="btn-primary">Visit Shop</a>
-      `;
-      p2ShopsContainer.appendChild(card);
+    document.addEventListener("click", (e) => { if (!e.target.closest("#homeSearch")) closeList(); });
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = cleanText(input.value, 60);
+      window.location.href = q ? `html/featured-products.html?q=${encodeURIComponent(q)}` : "html/featured-products.html";
     });
   }
 
-  function p2RenderFeaturedProducts() {
-    if (!p2ProductsContainer || typeof getProducts !== "function") return;
-    const products = getProducts().slice(0, 4);
-    p2ProductsContainer.innerHTML = "";
+  /* ---------- Categories + subcategories ---------- */
+  const chips = $("homeCategoryChips");
+  if (chips) {
+    chips.innerHTML = CATEGORIES.map((c) =>
+      `<a href="html/featured-products.html?category=${encodeURIComponent(c)}" class="p2-category-chip">${esc(categoryEmoji(c))} ${esc(categoryLabel(c))}</a>`).join("");
+    const subRow = document.createElement("div");
+    subRow.className = "home-subchips-row";
+    subRow.setAttribute("aria-label", "Popular subcategories");
+    subRow.innerHTML = CATEGORIES.flatMap((c) => CatalogDemo.getSubcategoriesForCategory(c).map((s) =>
+      `<a class="p2-home-subchip" href="html/featured-products.html?category=${encodeURIComponent(c)}&sub=${encodeURIComponent(s.id)}"><span>${esc(s.emoji)}</span><span>${esc(s.name)}</span></a>`)).join("");
+    chips.insertAdjacentElement("afterend", subRow);
+  }
 
-    products.forEach((prod) => {
-      const enriched =
-        window.CatalogDemo && typeof window.CatalogDemo.enrichProduct === "function"
-          ? window.CatalogDemo.enrichProduct(prod)
-          : prod;
-      const card = document.createElement("article");
-      card.className = "product-card";
-      const emoji = p2GetEmoji(enriched.category);
-      const priceText = typeof formatPKR === "function" ? formatPKR(enriched.price) : `Rs ${enriched.price}`;
-      const sellerName = (enriched.seller && enriched.seller.businessName) || "";
+  /* ---------- Best sellers ---------- */
+  const best = $("homeBestSellers");
+  if (best) best.innerHTML = getBestSellers(4).map((p, i) => productCardHtml(p, { badge: `#${i + 1} Best seller`, showSold: true })).join("");
 
-      card.innerHTML = `
-        <a href="html/product.html?id=${encodeURIComponent(enriched.id)}" class="p2-home-prod-link">
-          <div class="p2-home-prod-img-wrap">
-            ${enriched.images && enriched.images[0] ? `<img src="${enriched.images[0]}" alt="${enriched.title}">` : `<span>${emoji}</span>`}
+  /* ---------- Featured shops ---------- */
+  const shopsEl = $("homeFeaturedShops");
+  if (shopsEl) {
+    const shops = getVisibleShops()
+      .map((s) => ({ s, sold: getVisibleProducts().filter((p) => p.shopId === s.id).reduce((a, p) => a + getSoldCount(p.id), 0) }))
+      .sort((a, b) => b.sold - a.sold).slice(0, 3).map((x) => x.s);
+    shopsEl.innerHTML = shops.map((shop) => {
+      const cats = [...new Set(getVisibleProducts().filter((p) => p.shopId === shop.id).map((p) => p.category))];
+      return `
+        <article class="p2-shop-card">
+          <div>
+            <h3>${esc(shop.name)}</h3>
+            <span class="p2-shop-city">📍 ${esc(shop.city || "Pakistan")}</span>
+            <div class="p2-shop-cat-chips">${cats.map((c) => `<a href="html/featured-products.html?category=${encodeURIComponent(c)}&shop=${encodeURIComponent(shop.id)}" class="p2-shop-cat-chip">${esc(categoryEmoji(c))} ${esc(categoryLabel(c))}</a>`).join("") || `<span class="p2-shop-cat-chip">✨ Handmade</span>`}</div>
+            <p>${esc(shop.about || "")}</p>
           </div>
-          <h3 class="p2-home-prod-title">${enriched.title}</h3>
-          ${sellerName ? `<div class="p2-home-prod-seller">by ${sellerName}</div>` : ""}
-          <div class="p2-home-prod-price">${priceText}</div>
-        </a>
-        <a href="html/product.html?id=${encodeURIComponent(enriched.id)}" class="btn-primary">View Details</a>
-      `;
-
-      const img = card.querySelector(".p2-home-prod-img-wrap img");
-      if (img) {
-        img.addEventListener("error", () => {
-          img.replaceWith(Object.assign(document.createElement("span"), { textContent: emoji }));
-        });
-      }
-
-      p2ProductsContainer.appendChild(card);
-    });
+          <a href="html/shop.html?id=${encodeURIComponent(shop.id)}" class="btn-primary">Visit Shop</a>
+        </article>`;
+    }).join("");
   }
 
-  p2RenderCategoryChips();
-  p2RenderFeaturedShops();
-  p2RenderFeaturedProducts();
+  /* ---------- Top rated ---------- */
+  const topEl = $("homeFeaturedProducts");
+  if (topEl) {
+    const bestIds = new Set(getBestSellers(4).map((p) => p.id));
+    const top = getVisibleProducts().filter((p) => !bestIds.has(p.id))
+      .map((p) => ({ p, r: getRating(p.id) }))
+      .sort((a, b) => (b.r.avg - a.r.avg) || (b.r.count - a.r.count))
+      .slice(0, 4).map((x) => x.p);
+    topEl.innerHTML = top.map((p) => productCardHtml(p)).join("");
+  }
+
+  /* ---------- Recently viewed ---------- */
+  const recentIds = Store.get("recentlyViewed", []);
+  const recent = (Array.isArray(recentIds) ? recentIds : []).map(getProduct).filter(isProductVisible).slice(0, 4);
+  if (recent.length && $("homeRecent")) {
+    $("homeRecent").innerHTML = recent.map((p) => productCardHtml(p)).join("");
+    $("recentSection").hidden = false;
+  }
 })();

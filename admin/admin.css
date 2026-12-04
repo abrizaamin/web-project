@@ -1,0 +1,87 @@
+/* admin.css - Admin panel (website se alag layout) */
+body.admin-auth {
+  min-height: 100vh; display: grid; place-items: center; padding: 1rem;
+  background: linear-gradient(135deg, var(--maroon), var(--cocoa));
+}
+.admin-login-card {
+  width: min(420px, 100%); background: var(--cream); border-radius: var(--radius-lg);
+  padding: 2rem 1.75rem; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); text-align: center;
+}
+.admin-login-card form { text-align: left; margin-top: 1rem; }
+.admin-login-card h1 { font-size: 2rem; margin: .4rem 0 .2rem; }
+.admin-login-logo { height: 64px; margin: 0 auto; }
+.admin-back { display: inline-block; margin-top: 1rem; font-weight: 700; }
+
+.admin-body { background: #f6efe8; }
+.admin-shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+.admin-side { background: var(--maroon); color: var(--cream); display: flex; flex-direction: column; padding: 1.2rem .9rem; position: sticky; top: 0; height: 100vh; }
+.admin-brand { font-family: var(--font-display); font-size: 1.4rem; padding: 0 .5rem 1rem; border-bottom: 1px dashed rgba(255, 255, 255, .3); }
+.admin-brand small { display: block; font-family: var(--font-script); font-size: 1.2rem; color: var(--blush); }
+.admin-nav { display: grid; gap: .2rem; margin-top: 1rem; }
+.admin-nav a { color: var(--cream); text-decoration: none; font-weight: 700; padding: .6rem .7rem; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+.admin-nav a:hover { background: rgba(255, 255, 255, .1); }
+.admin-nav a.active { background: var(--cream); color: var(--maroon); }
+.nav-badge:not(:empty) { background: var(--rose); color: var(--cocoa); border-radius: 999px; font-size: .75rem; padding: 0 .5rem; }
+.admin-side-foot { margin-top: auto; display: grid; gap: .5rem; font-size: .85rem; }
+.admin-side-foot a { color: var(--blush); }
+.admin-side-foot .btn { border-color: var(--cream); color: var(--cream); }
+.btn-xs { padding: .35rem .8rem; font-size: .82rem; }
+.admin-main { padding: 1.5rem clamp(1rem, 3vw, 2.2rem) 3rem; min-width: 0; }
+.admin-main h1 { font-size: 2rem; margin-bottom: .3rem; }
+
+@media (max-width: 860px) {
+  .admin-shell { grid-template-columns: 1fr; }
+  .admin-side { position: static; height: auto; }
+  .admin-nav { grid-template-columns: repeat(2, 1fr); }
+}
+
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .9rem; margin: 1rem 0 1.5rem; }
+.kpi { background: #fff; border-radius: 16px; padding: 1rem 1.1rem; box-shadow: var(--shadow-soft); }
+.kpi span { display: block; font-weight: 800; font-size: .82rem; color: var(--cocoa-soft); text-transform: uppercase; letter-spacing: .03em; }
+.kpi strong { font-family: var(--font-display); font-size: 1.9rem; color: var(--maroon); }
+.kpi.warn { background: #fff4ea; }
+
+.admin-card { background: #fff; border-radius: 16px; padding: 1.1rem; box-shadow: var(--shadow-soft); margin-bottom: 1.2rem; }
+.admin-toolbar { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin: .8rem 0 1rem; }
+.admin-toolbar .input, .admin-toolbar .select { width: auto; min-width: 200px; padding: .55rem .8rem; }
+.table-scroll { overflow-x: auto; }
+.admin-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.admin-table th, .admin-table td { text-align: left; padding: .65rem .6rem; border-bottom: 1px solid var(--latte); vertical-align: top; }
+.admin-table th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--cocoa-soft); background: #fbf6f1; }
+.admin-table tr:hover td { background: #fffaf6; }
+.row-actions { display: flex; gap: .35rem; flex-wrap: wrap; }
+.row-actions .btn { padding: .35rem .75rem; font-size: .82rem; }
+.btn-danger { background: #8a2b25; color: #fff; }
+.btn-danger:hover { background: #6f201b; }
+.pill { display: inline-block; font-size: .75rem; font-weight: 800; padding: .15rem .6rem; border-radius: 999px; }
+.pill-pending { background: #fff0c9; color: #7a5a00; }
+.pill-approved, .pill-active, .pill-Delivered { background: var(--matcha-soft); color: var(--matcha-deep); }
+.pill-rejected, .pill-blocked, .pill-suspended, .pill-Cancelled, .pill-hidden { background: #f6d9d6; color: #8a2b25; }
+.pill-Placed, .pill-Packed, .pill-Shipped { background: var(--blush); color: var(--maroon); }
+.empty-row { text-align: center; color: var(--cocoa-soft); padding: 1.5rem !important; }
+
+.admin-dialog { border: 0; border-radius: 20px; padding: 0; width: min(760px, 94vw); max-height: 90vh; box-shadow: 0 30px 70px rgba(0, 0, 0, .3); }
+.admin-dialog::backdrop { background: rgba(40, 20, 20, .55); }
+.dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.2rem; border-bottom: 1px solid var(--latte); position: sticky; top: 0; background: #fff; }
+.dialog-head h2 { margin: 0; font-size: 1.4rem; }
+.dialog-close { border: 0; background: none; font-size: 1.8rem; cursor: pointer; color: var(--maroon); line-height: 1; }
+#adminDialogBody { padding: 1.1rem 1.2rem 1.4rem; }
+.detail-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+.detail-table th, .detail-table td { text-align: left; padding: .4rem .3rem; border-bottom: 1px dashed var(--latte); vertical-align: top; overflow-wrap: anywhere; }
+.detail-table th { width: 38%; color: var(--maroon); }
+.doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-bottom: 1rem; }
+.doc-grid figure { margin: 0; background: var(--cream); border-radius: 12px; padding: .5rem; text-align: center; }
+.doc-grid img { max-height: 220px; margin: 0 auto; border-radius: 8px; }
+.doc-grid figcaption { font-weight: 800; font-size: .85rem; margin-top: .3rem; }
+.check-list { margin: .2rem 0 1rem; padding-left: 1.1rem; }
+.check-list .ok { color: var(--matcha-deep); }
+.check-list .bad { color: #8a2b25; }
+.dialog-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+.hint-box { background: #fff7e6; border-radius: 12px; padding: .8rem 1rem; font-size: .9rem; margin-bottom: 1rem; }
+
+/* toasts (core.js showToast) */
+.wp-toast-wrap { position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%); z-index: 10000; display: grid; gap: .5rem; width: min(92vw, 420px); }
+.wp-toast { padding: .8rem 1.1rem; border-radius: 14px; font-weight: 800; box-shadow: var(--shadow-soft); transition: opacity .5s ease; }
+.wp-toast.is-ok { background: var(--matcha-deep); color: #fff; }
+.wp-toast.is-error { background: #8a2b25; color: #fff; }
+.wp-toast.hide { opacity: 0; }

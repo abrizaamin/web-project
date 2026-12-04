@@ -1,335 +1,176 @@
-document.title = document.title.replace(/_+SITE_+/, typeof SITE !== "undefined" ? SITE.name : "Whimsy Potli");
+/* featured-products.js - Catalog with search, filters & sorting (Member 2)
+   URL params supported: ?q= &category= &sub= &shop= &min= &max= &city= &rating= &stock=1 &sort= */
 (function () {
-  const fpGrid = document.getElementById("featuredProductsGrid");
-  const fpCount = document.getElementById("featuredProductsCount");
-  const fpKeywordInput = document.getElementById("fpKeywordInput");
-  const fpCategorySelect = document.getElementById("fpCategorySelect");
-  const fpSubcategorySelect = document.getElementById("fpSubcategorySelect");
-  const fpMinPrice = document.getElementById("fpMinPrice");
-  const fpMaxPrice = document.getElementById("fpMaxPrice");
-  const fpCitySelect = document.getElementById("fpCitySelect");
-  const fpSortSelect = document.getElementById("fpSortSelect");
-  const fpResetBtn = document.getElementById("fpResetBtn");
+  const $ = (id) => document.getElementById(id);
+  const grid = $("featuredProductsGrid");
+  if (!grid) return;
 
-  function fpSlug(val) {
-    return String(val || "")
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+  const el = {
+    q: $("fpKeywordInput"), category: $("fpCategorySelect"), sub: $("fpSubcategorySelect"), shop: $("fpShopSelect"),
+    min: $("fpMinPrice"), max: $("fpMaxPrice"), city: $("fpCitySelect"), rating: $("fpRatingSelect"),
+    stock: $("fpInStock"), sort: $("fpSortSelect")
+  };
+
+  // Static options
+  el.category.innerHTML = `<option value="">All Categories</option>` +
+    CATEGORIES.map((c) => `<option value="${esc(c)}">${esc(categoryEmoji(c))} ${esc(categoryLabel(c))}</option>`).join("");
+  el.city.innerHTML = `<option value="">Any City</option>` + CITIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+  el.shop.innerHTML = `<option value="">All Shops</option>` +
+    getVisibleShops().map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+
+  function fillSubcategories() {
+    const subs = el.category.value ? CatalogDemo.getSubcategoriesForCategory(el.category.value) : [];
+    const prev = el.sub.value;
+    el.sub.innerHTML = `<option value="">All Subcategories</option>` + subs.map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");
+    el.sub.disabled = !subs.length;
+    if (subs.some((s) => s.id === prev)) el.sub.value = prev;
   }
 
-  function fpGetEmoji(category) {
-    if (typeof CATEGORY_EMOJI !== "undefined" && CATEGORY_EMOJI) {
-      if (CATEGORY_EMOJI[category]) return CATEGORY_EMOJI[category];
-      const matchKey = Object.keys(CATEGORY_EMOJI).find(
-        (k) => fpSlug(k) === fpSlug(category)
-      );
-      if (matchKey) return CATEGORY_EMOJI[matchKey];
-    }
-    return "✨";
+  function setSelect(select, value) {
+    if (Array.from(select.options).some((o) => o.value === value)) select.value = value;
   }
 
-  function fpGetCategories() {
-    if (typeof CATEGORIES !== "undefined" && Array.isArray(CATEGORIES) && CATEGORIES.length) {
-      return CATEGORIES;
-    }
-    return ["Crochet", "Scented Candles", "Cakes", "Paintings", "Pipe Cleaners", "Gift Baskets"];
+  // URL -> controls
+  const params = new URLSearchParams(window.location.search);
+  el.q.value = cleanText(params.get("q") || "", 60);
+  setSelect(el.category, slugify(params.get("category") || ""));
+  fillSubcategories();
+  setSelect(el.sub, params.get("sub") || "");
+  setSelect(el.shop, params.get("shop") || "");
+  if (/^\d+$/.test(params.get("min") || "")) el.min.value = params.get("min");
+  if (/^\d+$/.test(params.get("max") || "")) el.max.value = params.get("max");
+  setSelect(el.city, params.get("city") || "");
+  setSelect(el.rating, params.get("rating") || "");
+  el.stock.checked = params.get("stock") === "1";
+  setSelect(el.sort, params.get("sort") || "relevance");
+
+  function syncUrl(state) {
+    const url = new URL(window.location.href);
+    url.search = "";
+    Object.entries(state).forEach(([k, v]) => { if (v !== "" && v !== false && v !== null) url.searchParams.set(k, v === true ? "1" : v); });
+    if (state.sort === "relevance") url.searchParams.delete("sort");
+    window.history.replaceState({}, "", url);
   }
 
-  function fpReadRawProducts() {
-    // 1. Primary helper from data.js
-    if (typeof getProducts === "function") {
-      const fromFn = getProducts();
-      if (Array.isArray(fromFn) && fromFn.length > 0) return fromFn;
-    }
-    // 2. Global PRODUCTS array if declared in data.js
-    if (typeof PRODUCTS !== "undefined" && Array.isArray(PRODUCTS) && PRODUCTS.length > 0) {
-      return PRODUCTS;
-    }
-    if (Array.isArray(window.PRODUCTS) && window.PRODUCTS.length > 0) {
-      return window.PRODUCTS;
-    }
-    // 3. Direct localStorage fallback
-    try {
-      const stored = JSON.parse(localStorage.getItem("products") || "[]");
-      if (Array.isArray(stored) && stored.length > 0) return stored;
-    } catch (e) {
-      console.warn("Could not parse localStorage products:", e);
-    }
-    return [];
+  function readState() {
+    const n = (v) => (v === "" || Number.isNaN(Number(v)) ? "" : String(Math.max(0, Math.floor(Number(v)))));
+    return {
+      q: cleanText(el.q.value, 60), category: el.category.value, sub: el.sub.value, shop: el.shop.value,
+      min: n(el.min.value), max: n(el.max.value), city: el.city.value, rating: el.rating.value,
+      stock: el.stock.checked, sort: el.sort.value
+    };
   }
 
-  function fpGetAllProducts() {
-    const raw = fpReadRawProducts();
-    return raw
-      .filter(Boolean)
-      .map((prod) => {
-        if (window.CatalogDemo && typeof window.CatalogDemo.enrichProduct === "function") {
-          return window.CatalogDemo.enrichProduct(prod) || prod;
-        }
-        return prod;
-      })
-      .filter(Boolean);
-  }
-
-  function fpGetSellerName(prod) {
-    if (prod.seller && prod.seller.businessName) return prod.seller.businessName;
-    if (typeof getShop === "function" && prod.shopId) {
-      const shop = getShop(prod.shopId);
-      if (shop && shop.name) return shop.name;
+  // Search scoring: title > tags > category/shop > description
+  function relevance(p, words) {
+    if (!words.length) return 0;
+    const title = p.title.toLowerCase();
+    const tags = (p.tags || []).join(" ").toLowerCase();
+    const shop = (getShop(p.shopId) || {}).name || "";
+    const other = `${categoryLabel(p.category)} ${p.category} ${shop} ${p.subcategory || ""}`.toLowerCase();
+    const desc = String(p.description || "").toLowerCase();
+    let score = 0;
+    for (const w of words) {
+      let s = 0;
+      if (title.includes(w)) s = title.split(/\s+/).some((t) => t.startsWith(w)) ? 6 : 4;
+      else if (tags.includes(w)) s = 3;
+      else if (other.includes(w)) s = 2;
+      else if (desc.includes(w)) s = 1;
+      if (!s) return -1; // har word kahin na kahin match hona chahiye
+      score += s;
     }
-    return "Maker Shop";
+    return score;
   }
 
-  function fpCanDeliverToCity(product, city) {
-    if (!city) return true;
-    if (product.isBakingItem && fpSlug(city) !== "lahore") return false;
-    const shop = typeof getShop === "function" ? getShop(product.shopId) : null;
-    if (!shop || !shop.deliveryCities) return true;
-    if (Array.isArray(shop.deliveryCities)) {
-      return shop.deliveryCities.some((c) => fpSlug(c) === fpSlug(city));
-    }
-    return shop.deliveryCities[city] !== undefined;
-  }
+  function render() {
+    const st = readState();
+    syncUrl(st);
+    const words = st.q.toLowerCase().split(/\s+/).filter(Boolean);
+    const minP = st.min === "" ? null : Number(st.min);
+    const maxP = st.max === "" ? null : Number(st.max);
 
-  function fpPopulateCategories() {
-    if (!fpCategorySelect) return;
-    const current = fpCategorySelect.value;
-    fpCategorySelect.innerHTML = `<option value="">All Categories</option>`;
-    fpGetCategories().forEach((cat) => {
-      const opt = document.createElement("option");
-      opt.value = cat;
-      opt.textContent = cat;
-      fpCategorySelect.appendChild(opt);
-    });
-    if (current) fpCategorySelect.value = current;
-  }
-
-  function fpPopulateSubcategories(categoryFilter) {
-    if (!fpSubcategorySelect) return;
-    const previousVal = fpSubcategorySelect.value;
-    fpSubcategorySelect.innerHTML = `<option value="">All Subcategories</option>`;
-
-    const subMap = new Map();
-    const allProds = fpGetAllProducts();
-
-    allProds.forEach((prod) => {
-      if (categoryFilter && fpSlug(prod.category) !== fpSlug(categoryFilter)) return;
-      if (prod.subcategory || prod.subcategoryName) {
-        const key = prod.subcategory || fpSlug(prod.subcategoryName);
-        if (!subMap.has(key)) {
-          subMap.set(key, prod.subcategoryName || prod.subcategory);
-        }
-      }
-    });
-
-    if (window.CatalogDemo && typeof window.CatalogDemo.getSubcategoriesForCategory === "function") {
-      const cats = categoryFilter
-        ? fpGetCategories().filter((c) => fpSlug(c) === fpSlug(categoryFilter))
-        : fpGetCategories();
-      cats.forEach((cat) => {
-        window.CatalogDemo.getSubcategoriesForCategory(cat).forEach((sub) => {
-          if (!subMap.has(sub.id)) {
-            subMap.set(sub.id, sub.name);
-          }
-        });
+    let rows = getVisibleProducts().map((p) => ({ p, rel: relevance(p, words), rating: getRating(p.id) }))
+      .filter(({ p, rel, rating }) => {
+        if (words.length && rel < 0) return false;
+        if (st.category && p.category !== st.category) return false;
+        if (st.sub && p.subcategory !== st.sub) return false;
+        if (st.shop && p.shopId !== st.shop) return false;
+        if (minP !== null && p.price < minP) return false;
+        if (maxP !== null && p.price > maxP) return false;
+        if (st.city && !canDeliver(p, st.city)) return false;
+        if (st.rating && rating.avg < Number(st.rating)) return false;
+        if (st.stock && !(Number(p.stock) > 0)) return false;
+        return true;
       });
-    }
 
-    subMap.forEach((label, id) => {
-      const opt = document.createElement("option");
-      opt.value = id;
-      opt.textContent = label;
-      fpSubcategorySelect.appendChild(opt);
-    });
+    const byNewest = (a, b) => String(b.p.createdAt || b.p.id).localeCompare(String(a.p.createdAt || a.p.id), undefined, { numeric: true });
+    const sorters = {
+      "best-selling": (a, b) => getSoldCount(b.p.id) - getSoldCount(a.p.id),
+      "top-rated": (a, b) => (b.rating.avg - a.rating.avg) || (b.rating.count - a.rating.count),
+      newest: byNewest,
+      "price-asc": (a, b) => a.p.price - b.p.price,
+      "price-desc": (a, b) => b.p.price - a.p.price,
+      relevance: (a, b) => (b.rel - a.rel) || (getSoldCount(b.p.id) - getSoldCount(a.p.id))
+    };
+    rows.sort(sorters[st.sort] || sorters.relevance);
 
-    if (previousVal && Array.from(fpSubcategorySelect.options).some((o) => o.value === previousVal)) {
-      fpSubcategorySelect.value = previousVal;
-    } else {
-      fpSubcategorySelect.value = "";
-    }
-  }
+    const countEl = $("featuredProductsCount");
+    countEl.textContent = `Showing ${rows.length} ${rows.length === 1 ? "product" : "products"}`;
+    $("fpHeading").textContent = st.q ? `Results for “${st.q}”` : st.category ? categoryLabel(st.category) : "All Products";
 
-  function fpPopulateCities() {
-    if (!fpCitySelect || typeof CITIES === "undefined" || !Array.isArray(CITIES)) return;
-    const current = fpCitySelect.value;
-    fpCitySelect.innerHTML = `<option value="">Any City</option>`;
-    CITIES.forEach((city) => {
-      const opt = document.createElement("option");
-      opt.value = city;
-      opt.textContent = city;
-      fpCitySelect.appendChild(opt);
-    });
-    if (current) fpCitySelect.value = current;
-  }
+    // active filter chips
+    const chips = [];
+    if (st.q) chips.push(["q", `Search: ${st.q}`]);
+    if (st.category) chips.push(["category", categoryLabel(st.category)]);
+    if (st.sub) chips.push(["sub", (CatalogDemo.getSubcategoryMeta(st.category, st.sub) || {}).name || st.sub]);
+    if (st.shop) chips.push(["shop", (getShop(st.shop) || {}).name || "Shop"]);
+    if (st.min) chips.push(["min", `Min Rs ${st.min}`]);
+    if (st.max) chips.push(["max", `Max Rs ${st.max}`]);
+    if (st.city) chips.push(["city", `Delivers to ${st.city}`]);
+    if (st.rating) chips.push(["rating", `${st.rating}★ & above`]);
+    if (st.stock) chips.push(["stock", "In stock"]);
+    $("fpActiveFilters").innerHTML = chips.map(([k, label]) => `<button type="button" data-clear="${esc(k)}" aria-label="Remove filter ${esc(label)}">${esc(label)} ✕</button>`).join("");
 
-  function fpApplyFiltersAndRender() {
-    if (!fpGrid) return;
-    const products = fpGetAllProducts();
-
-    const keyword = (fpKeywordInput ? fpKeywordInput.value : "").trim().toLowerCase();
-    const category = fpCategorySelect ? fpCategorySelect.value : "";
-    const subcategory = fpSubcategorySelect ? fpSubcategorySelect.value : "";
-    const minPrice = fpMinPrice && fpMinPrice.value !== "" ? Number(fpMinPrice.value) : null;
-    const maxPrice = fpMaxPrice && fpMaxPrice.value !== "" ? Number(fpMaxPrice.value) : null;
-    const city = fpCitySelect ? fpCitySelect.value : "";
-    const sortBy = fpSortSelect ? fpSortSelect.value : "newest";
-
-    const filtered = products.filter((prod) => {
-      if (category && fpSlug(prod.category) !== fpSlug(category)) {
-        return false;
-      }
-
-      if (subcategory && fpSlug(prod.subcategory || prod.subcategoryName) !== fpSlug(subcategory)) {
-        return false;
-      }
-
-      if (keyword) {
-        const titleMatch = (prod.title || "").toLowerCase().includes(keyword);
-        const catMatch = (prod.category || "").toLowerCase().includes(keyword);
-        const subMatch = (prod.subcategoryName || "").toLowerCase().includes(keyword);
-        const tags = Array.isArray(prod.tags) ? prod.tags : [];
-        const tagMatch = tags.some((t) => String(t).toLowerCase().includes(keyword));
-        if (!titleMatch && !catMatch && !subMatch && !tagMatch) return false;
-      }
-
-      const price = Number(prod.price) || 0;
-      if (minPrice !== null && !Number.isNaN(minPrice) && price < minPrice) return false;
-      if (maxPrice !== null && !Number.isNaN(maxPrice) && price > maxPrice) return false;
-
-      if (!fpCanDeliverToCity(prod, city)) return false;
-
-      return true;
-    });
-
-    if (sortBy === "price-asc") {
-      filtered.sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0));
-    } else if (sortBy === "price-desc") {
-      filtered.sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0));
-    } else {
-      filtered.sort((a, b) => {
-        const numA = parseInt(String(a.id || "").replace(/\D+/g, ""), 10) || 0;
-        const numB = parseInt(String(b.id || "").replace(/\D+/g, ""), 10) || 0;
-        return numB - numA;
-      });
-    }
-
-    if (fpCount) {
-      fpCount.textContent = `Showing ${filtered.length} ${filtered.length === 1 ? "product" : "products"}`;
-    }
-
-    fpGrid.innerHTML = "";
-    if (!filtered.length) {
-      fpGrid.innerHTML = `<div class="p2-empty-state">No products match your selected filters.</div>`;
+    if (!rows.length) {
+      grid.innerHTML = `<div class="empty-box"><div class="icon">🔍</div><h3>No products match</h3>
+        <p class="muted">Try removing a filter or searching another word.</p>
+        <button type="button" class="btn btn-outline" id="fpEmptyReset">Clear all filters</button></div>`;
+      $("fpEmptyReset").addEventListener("click", resetAll);
       return;
     }
-
-    filtered.forEach((prod) => {
-      const card = document.createElement("article");
-      card.className = "product-card";
-
-      const imgPath = Array.isArray(prod.images) && prod.images[0] ? `../${prod.images[0]}` : "";
-      const emoji = fpGetEmoji(prod.category);
-      const priceText = typeof formatPKR === "function" ? formatPKR(prod.price) : `Rs ${prod.price}`;
-      const stockText = Number(prod.stock) > 0 ? `${prod.stock} in stock` : "Out of stock";
-      const subText = prod.subcategoryName ? ` · ${prod.subcategoryName}` : "";
-      const sellerName = fpGetSellerName(prod);
-
-      card.innerHTML = `
-        <a href="product.html?id=${encodeURIComponent(prod.id)}" class="p2-card-link">
-          <div class="p2-thumb-wrap">
-            ${imgPath ? `<img src="${imgPath}" alt="${prod.title}" class="p2-thumb-img">` : `<span class="p2-emoji-fallback">${emoji}</span>`}
-          </div>
-          <h3 class="p2-card-title">${prod.title}</h3>
-          <div class="p2-card-meta">${emoji} ${prod.category || ""}${subText}</div>
-          <div class="p2-card-seller">by ${sellerName}</div>
-          <div class="p2-card-footer-row">
-            <div class="p2-card-price">${priceText}</div>
-            <span class="badge-stock">${stockText}</span>
-          </div>
-        </a>
-        <div class="p2-card-actions">
-          <a href="product.html?id=${encodeURIComponent(prod.id)}" class="btn-primary">View Details</a>
-        </div>
-      `;
-
-      const imgEl = card.querySelector(".p2-thumb-img");
-      if (imgEl) {
-        imgEl.addEventListener("error", () => {
-          imgEl.replaceWith(Object.assign(document.createElement("span"), {
-            className: "p2-emoji-fallback",
-            textContent: emoji
-          }));
-        });
-      }
-
-      fpGrid.appendChild(card);
-    });
+    const top = new Set(getBestSellers(3).map((p) => p.id));
+    grid.innerHTML = rows.map(({ p }) => productCardHtml(p, { badge: top.has(p.id) ? "Best seller" : "", showSold: st.sort === "best-selling" })).join("");
   }
 
-  function fpResetAll() {
-    if (fpKeywordInput) fpKeywordInput.value = "";
-    if (fpCategorySelect) fpCategorySelect.value = "";
-    fpPopulateSubcategories("");
-    if (fpSubcategorySelect) fpSubcategorySelect.value = "";
-    if (fpMinPrice) fpMinPrice.value = "";
-    if (fpMaxPrice) fpMaxPrice.value = "";
-    if (fpCitySelect) fpCitySelect.value = "";
-    if (fpSortSelect) fpSortSelect.value = "newest";
-    fpApplyFiltersAndRender();
+  function resetAll() {
+    el.q.value = ""; el.category.value = ""; fillSubcategories(); el.sub.value = ""; el.shop.value = "";
+    el.min.value = ""; el.max.value = ""; el.city.value = ""; el.rating.value = ""; el.stock.checked = false; el.sort.value = "relevance";
+    render();
   }
 
-  function fpApplyInitialQuery() {
-  const params = new URLSearchParams(window.location.search);
-  const catParam = params.get("category") || "";
-  const subParam = params.get("sub") || "";
-
-  if (fpCategorySelect && catParam) {
-    const matchedCat = Array.from(fpCategorySelect.options).find(
-      (opt) => fpSlug(opt.value) === fpSlug(catParam) || fpSlug(opt.textContent) === fpSlug(catParam)
-    );
-    fpCategorySelect.value = matchedCat ? matchedCat.value : catParam;
-  }
-
-  fpPopulateSubcategories(fpCategorySelect ? fpCategorySelect.value : catParam);
-
-  if (fpSubcategorySelect && subParam) {
-    const matchedSub = Array.from(fpSubcategorySelect.options).find(
-      (opt) => fpSlug(opt.value) === fpSlug(subParam) || fpSlug(opt.textContent) === fpSlug(subParam)
-    );
-    fpSubcategorySelect.value = matchedSub ? matchedSub.value : subParam;
-  }
-}
-
-  function fpBoot() {
-    fpPopulateCategories();
-    fpPopulateCities();
-    fpApplyInitialQuery();
-    fpApplyFiltersAndRender();
-  }
-
-  fpBoot();
-  window.addEventListener("load", fpBoot);
-
-  if (fpCategorySelect) {
-    fpCategorySelect.addEventListener("change", () => {
-      fpPopulateSubcategories(fpCategorySelect.value);
-      fpApplyFiltersAndRender();
-    });
-  }
-
-  [fpKeywordInput, fpMinPrice, fpMaxPrice].forEach((el) => {
-    if (!el) return;
-    el.addEventListener("input", fpApplyFiltersAndRender);
+  $("fpActiveFilters").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-clear]");
+    if (!b) return;
+    const k = b.getAttribute("data-clear");
+    if (k === "stock") el.stock.checked = false;
+    else if (el[k]) el[k].value = "";
+    if (k === "category") { fillSubcategories(); el.sub.value = ""; }
+    render();
   });
 
-  [fpSubcategorySelect, fpCitySelect, fpSortSelect].forEach((el) => {
-    if (!el) return;
-    el.addEventListener("change", fpApplyFiltersAndRender);
+  let t;
+  el.q.addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 200); });
+  [el.min, el.max].forEach((x) => x.addEventListener("input", () => { clearTimeout(t); t = setTimeout(render, 300); }));
+  el.category.addEventListener("change", () => { fillSubcategories(); el.sub.value = ""; render(); });
+  [el.sub, el.shop, el.city, el.rating, el.stock, el.sort].forEach((x) => x.addEventListener("change", render));
+  $("fpResetBtn").addEventListener("click", resetAll);
+
+  const toggle = $("fpFilterToggle");
+  const side = $("featuredFilterSidebar");
+  toggle.addEventListener("click", () => {
+    const collapsed = side.classList.toggle("is-collapsed");
+    toggle.setAttribute("aria-expanded", String(!collapsed));
   });
 
-  if (fpResetBtn) {
-    fpResetBtn.addEventListener("click", fpResetAll);
-  }
+  render();
 })();

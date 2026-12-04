@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="../css/layout.css">
   <link rel="stylesheet" href="../css/seller.css">
+  <link rel="stylesheet" href="../css/features.css">
 </head>
 <body data-back="dashboard.html" data-back-label="Back to dashboard">
   <div id="navbar"></div>
@@ -24,37 +25,41 @@
 
       <div id="shopSetupAlert" style="margin-bottom:1rem;"></div>
 
-      <form id="shopSetupForm" class="stitched-card">
+      <form id="shopSetupForm" class="stitched-card" novalidate>
         <div class="form-grid">
           <div class="field">
             <label for="shopName">Shop Name *</label>
-            <input class="input" type="text" id="shopName" required placeholder="e.g. Crochet Corner">
+            <input class="input" type="text" id="shopName" maxlength="40" required placeholder="e.g. Crochet Corner">
           </div>
 
           <div class="field">
             <label for="shopBaseCity">Home City *</label>
-            <select class="select" id="shopBaseCity">
-              <option value="Lahore">Lahore</option>
-              <option value="Karachi">Karachi</option>
-              <option value="Islamabad">Islamabad</option>
-              <option value="Faisalabad">Faisalabad</option>
-              <option value="Multan">Multan</option>
-            </select>
-          </div>
-
-          <div class="field">
-            <label for="shopLogo">Shop Logo Path</label>
-            <input class="input" type="text" id="shopLogo" placeholder="images/shops/s1.jpg">
-          </div>
-
-          <div class="field">
-            <label for="shopBanner">Shop Banner Path</label>
-            <input class="input" type="text" id="shopBanner" placeholder="images/shops/s1-banner.jpg">
+            <select class="select" id="shopBaseCity"></select>
           </div>
 
           <div class="field full-span">
-            <label for="shopAbout">About Your Shop *</label>
-            <textarea class="textarea" id="shopAbout" required placeholder="Tell buyers what you make and what makes your craft special..."></textarea>
+            <label for="shopLogoFile">Shop Logo (JPG/PNG, square looks best)</label>
+            <div class="upload-box"><input type="file" id="shopLogoFile" accept="image/jpeg,image/png,image/webp"><div id="shopLogoPreview"></div></div>
+          </div>
+
+          <div class="field full-span">
+            <label for="shopAbout">About Your Shop * (20-500 characters)</label>
+            <textarea class="textarea" id="shopAbout" maxlength="500" required placeholder="Tell buyers what you make and what makes your craft special..."></textarea>
+          </div>
+
+          <div class="field">
+            <label for="shopInstagram">Instagram link (optional)</label>
+            <input class="input" type="url" id="shopInstagram" maxlength="200" placeholder="https://instagram.com/yourshop">
+          </div>
+
+          <div class="field">
+            <label for="shopWebsite">Website (optional)</label>
+            <input class="input" type="url" id="shopWebsite" maxlength="200" placeholder="https://yourshop.pk">
+          </div>
+
+          <div class="field">
+            <label for="shopWhatsapp">WhatsApp number (optional)</label>
+            <input class="input" type="tel" id="shopWhatsapp" maxlength="15" placeholder="03001234567">
           </div>
 
           <div class="field full-span">
@@ -75,6 +80,8 @@
   <div id="footer"></div>
 
   <script src="../js/data.js"></script>
+  <script src="../js/core.js"></script>
+  <script src="../js/catalog.js"></script>
   <script src="../js/common.js"></script>
   <script src="../js/seller.js"></script>
 </body>

@@ -1,525 +1,270 @@
-/* checkout.js - Saved-address dropdown, expandable new address, COD checkout & confirmation email dispatch (Member 3) */
+/* checkout.js - Address selection, COD checkout (Member 3)
+   - Sirf logged-in BUYER checkout kar sakta hai
+   - Address/phone validate hota hai
+   - Order banate waqt stock aur delivery dobara check (cart purana ho sakta hai)
+   - Double click se do orders nahi bantay */
+(function () {
+  const user = requireLogin();
+  if (!user) return;
 
-let activeDeliveryAddress = null;
+  const $ = (id) => document.getElementById(id);
+  let activeAddress = null;
+  let placing = false;
 
-function esc(str) {
-  return String(str ?? "")
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
-
-function readJSON(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function getCheckoutUser() {
-  return readJSON("currentUser", null);
-}
-
-function getCheckoutCart() {
-  const c = readJSON("cart", []);
-  return Array.isArray(c) ? c : [];
-}
-
-function findProduct(id) {
-  const stored = readJSON("products", null);
-  const list = Array.isArray(stored) ? stored : (typeof PRODUCTS !== "undefined" ? PRODUCTS : []);
-  return list.find(p => p.id === id);
-}
-
-function findShop(id) {
-  const stored = readJSON("shops", null);
-  const list = Array.isArray(stored) ? stored : (typeof SHOPS !== "undefined" ? SHOPS : []);
-  return list.find(s => s.id === id);
-}
-
-function getShippingFee(shopId, city) {
-  const shop = findShop(shopId);
-  if (!shop || !shop.deliveryCities) return null;
-  const fee = shop.deliveryCities[city];
-  return fee === undefined ? null : fee;
-}
-
-function isDeliverable(product, city) {
-  if (!product || !city) return false;
-  if (product.isBakingItem && city !== "Lahore") return false;
-  return getShippingFee(product.shopId, city) !== null;
-}
-
-function showCheckoutAlert(msg) {
-  const el = document.getElementById("checkoutAlert");
-  if (!el) return;
-  if (!msg) {
-    el.style.display = "none";
-    return;
-  }
-  el.textContent = msg;
-  el.style.display = "block";
-  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-}
-
-function setLookupStatus(msg, type = "") {
-  const statusEl = document.getElementById("savedLookupStatus");
-  if (!statusEl) return;
-  statusEl.textContent = msg;
-  statusEl.className = `lookup-status ${type || "muted"}`;
-}
-
-function getSavedAddresses() {
-  const user = getCheckoutUser();
-  if (!user) return [];
-  if (Array.isArray(user.addresses) && user.addresses.length > 0) {
-    return user.addresses;
-  }
-  const allUsers = readJSON("users", []);
-  const fullUser = Array.isArray(allUsers) ? allUsers.find(u => u.id === user.id || u.email === user.email) : null;
-  return (fullUser && Array.isArray(fullUser.addresses)) ? fullUser.addresses : [];
-}
-
-function populateSavedAddressDropdown() {
-  const selectEl = document.getElementById("savedAddressSelect");
-  if (!selectEl) return;
-
-  const saved = getSavedAddresses();
-  if (saved.length === 0) {
-    selectEl.innerHTML = `<option value="">No saved addresses yet — click "+ Add a new address" below</option>`;
+  if (user.role !== "buyer") {
+    document.querySelector("main").innerHTML = `<div class="empty-box" style="margin:2rem auto;max-width:560px;">
+      <h2>Checkout is for buyer accounts</h2><p class="muted">Please log out and use a buyer account to place orders.</p></div>`;
     return;
   }
 
-  selectEl.innerHTML =
-    `<option value="">-- Select a saved address (${saved.length} saved) --</option>` +
-    saved.map((addr, idx) =>
-      `<option value="${idx}">${esc(addr.label || "Saved")} — ${esc(addr.street)}, ${esc(addr.city)} (${esc(addr.phone)})</option>`
-    ).join("");
-}
-
-function renderActiveDeliveryBlock() {
-  const blockEl = document.getElementById("activeDeliveryBlock");
-  if (!blockEl) return;
-
-  if (!activeDeliveryAddress) {
-    blockEl.style.display = "none";
-    blockEl.innerHTML = "";
-    return;
+  function alertMsg(msg) {
+    const el = $("checkoutAlert");
+    if (!msg) { el.style.display = "none"; return; }
+    el.textContent = msg;
+    el.style.display = "block";
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  blockEl.style.display = "block";
-  blockEl.innerHTML = `
-    <div class="active-delivery-head">
-      <strong>Delivering to: ${esc(activeDeliveryAddress.label || "Delivery Address")}</strong>
-      <span class="badge badge-stock">${esc(activeDeliveryAddress.city)}</span>
-    </div>
-    <p>${esc(activeDeliveryAddress.street)}</p>
-    <p class="muted">Phone: ${esc(activeDeliveryAddress.phone)}</p>
-  `;
-}
-
-function closeNewAddressForm() {
-  const newForm = document.getElementById("newAddressForm");
-  const toggleBtn = document.getElementById("toggleNewAddrBtn");
-  if (newForm) newForm.style.display = "none";
-  if (toggleBtn) toggleBtn.textContent = "+ Add a new address";
-}
-
-function applySavedAddress(addr, indexToSelect) {
-  if (!addr) return;
-  activeDeliveryAddress = { ...addr };
-
-  const selectEl = document.getElementById("savedAddressSelect");
-  if (selectEl && indexToSelect !== undefined) {
-    selectEl.value = String(indexToSelect);
+  function savedAddresses() {
+    const me = getUserById(user.id);
+    return me && Array.isArray(me.addresses) ? me.addresses : [];
   }
 
-  closeNewAddressForm();
-  showCheckoutAlert("");
-  setLookupStatus(`Selected "${addr.label || "Saved"}" as your final delivery address.`, "success");
-  renderActiveDeliveryBlock();
-  renderCheckoutSummary();
-}
-
-function handleAddNewAddress() {
-  showCheckoutAlert("");
-  const label = document.getElementById("addrLabel").value.trim() || "Home";
-  const phone = document.getElementById("addrPhone").value.trim();
-  const street = document.getElementById("addrStreet").value.trim();
-  const city = document.getElementById("addrCity").value;
-
-  if (!street || !phone) {
-    showCheckoutAlert("Please fill in both Street address and Phone number before adding.");
-    return;
+  function fillSaved() {
+    const sel = $("savedAddressSelect");
+    const list = savedAddresses();
+    sel.innerHTML = list.length
+      ? `<option value="">-- Select a saved address (${list.length} saved) --</option>` +
+        list.map((a, i) => `<option value="${i}">${esc(a.label || "Saved")} — ${esc(a.street)}, ${esc(a.city)} (${esc(a.phone)})</option>`).join("")
+      : `<option value="">No saved addresses yet — click "+ Add a new address" below</option>`;
   }
 
-  const newAddr = { label, street, city, phone };
+  function drawActive() {
+    const el = $("activeDeliveryBlock");
+    if (!activeAddress) { el.style.display = "none"; el.innerHTML = ""; return; }
+    el.style.display = "block";
+    el.innerHTML = `
+      <div class="active-delivery-head">
+        <strong>Delivering to: ${esc(activeAddress.label || "Delivery Address")}</strong>
+        <span class="badge badge-stock">${esc(activeAddress.city)}</span>
+      </div>
+      <p>${esc(activeAddress.street)}</p>
+      <p class="muted">Phone: ${esc(activeAddress.phone)}</p>`;
+  }
 
-  if (document.getElementById("saveAddrCheck").checked) {
-    const user = getCheckoutUser();
-    if (user) {
-      const existing = getSavedAddresses();
-      const filtered = existing.filter(
-        a => String(a.label || "").trim().toLowerCase() !== label.toLowerCase()
-      );
-      const updatedAddresses = [...filtered, newAddr];
-      user.addresses = updatedAddresses;
-      localStorage.setItem("currentUser", JSON.stringify(user));
+  function closeNewForm() {
+    $("newAddressForm").style.display = "none";
+    $("toggleNewAddrBtn").textContent = "+ Add a new address";
+  }
 
-      const allUsers = readJSON("users", []);
-      if (Array.isArray(allUsers)) {
-        const uIdx = allUsers.findIndex(u => u.id === user.id || u.email === user.email);
-        if (uIdx !== -1) {
-          allUsers[uIdx].addresses = updatedAddresses;
-          localStorage.setItem("users", JSON.stringify(allUsers));
-        }
-      }
+  function useAddress(addr, idx) {
+    activeAddress = { ...addr };
+    if (idx !== undefined) $("savedAddressSelect").value = String(idx);
+    closeNewForm();
+    alertMsg("");
+    $("savedLookupStatus").textContent = `Selected "${addr.label || "Saved"}" as your delivery address.`;
+    drawActive();
+    renderSummary();
+  }
+
+  function validateAddress(a) {
+    if (!a.street || a.street.length < 10) return "Please enter your full street address (house, street, area).";
+    if (!Validate.phone(a.phone)) return "Please enter a valid mobile number, e.g. 03001234567.";
+    if (!CITIES.includes(a.city)) return "Please choose a valid city.";
+    return "";
+  }
+
+  function addNewAddress() {
+    alertMsg("");
+    const addr = {
+      label: cleanText($("addrLabel").value, LIMITS.label) || "Home",
+      phone: Validate.normalizePhone($("addrPhone").value),
+      street: cleanText($("addrStreet").value, LIMITS.street),
+      city: $("addrCity").value
+    };
+    const err = validateAddress(addr);
+    if (err) { alertMsg(err); return false; }
+    if ($("saveAddrCheck").checked) {
+      const list = savedAddresses().filter((a) => String(a.label).toLowerCase() !== addr.label.toLowerCase());
+      list.push(addr);
+      updateUser(user.id, { addresses: list.slice(-10) });
+      fillSaved();
+      const idx = savedAddresses().findIndex((a) => a.label.toLowerCase() === addr.label.toLowerCase());
+      useAddress(addr, idx === -1 ? undefined : idx);
+    } else {
+      useAddress(addr);
     }
+    ["addrLabel", "addrPhone", "addrStreet"].forEach((id) => { $(id).value = ""; });
+    return true;
   }
 
-  populateSavedAddressDropdown();
-  const savedNow = getSavedAddresses();
-  const newIdx = savedNow.findIndex(a => String(a.label || "").toLowerCase() === label.toLowerCase());
-  applySavedAddress(newAddr, newIdx !== -1 ? newIdx : "");
-
-  document.getElementById("addrLabel").value = "";
-  document.getElementById("addrPhone").value = "";
-  document.getElementById("addrStreet").value = "";
-  closeNewAddressForm();
-}
-
-function renderCheckoutSummary() {
-  const summaryEl = document.getElementById("checkoutSummary");
-  const placeBtn = document.getElementById("placeOrderBtn");
-  if (!summaryEl) return;
-
-  const cart = getCheckoutCart();
-  const validItems = cart
-    .map(item => ({ item, product: findProduct(item.productId) }))
-    .filter(entry => entry.product && Number(entry.item.qty) > 0);
-
-  if (validItems.length === 0) {
-    summaryEl.innerHTML = `
-      <h3>Order Summary</h3>
-      <p class="muted">Your cart is empty. <a href="featured-products.html">Browse products</a> first.</p>`;
-    if (placeBtn) placeBtn.disabled = true;
-    return;
+  function cartLines() {
+    return getCart().map((item) => ({ item, product: getProduct(item.productId) }))
+      .filter((x) => x.product && isProductVisible(x.product) && Number(x.item.qty) > 0);
   }
 
-  const city = activeDeliveryAddress ? activeDeliveryAddress.city : null;
-  const groups = {};
-  validItems.forEach(entry => {
-    const sId = entry.item.shopId || entry.product.shopId;
-    if (!groups[sId]) groups[sId] = [];
-    groups[sId].push(entry);
-  });
+  function renderSummary() {
+    const box = $("checkoutSummary");
+    const btn = $("placeOrderBtn");
+    const lines = cartLines();
+    if (!lines.length) {
+      box.innerHTML = `<h3>Order Summary</h3><p class="muted">Your cart is empty. <a href="featured-products.html">Browse products</a> first.</p>`;
+      btn.disabled = true;
+      return;
+    }
+    const city = activeAddress ? activeAddress.city : null;
+    const groups = {};
+    lines.forEach((x) => { (groups[x.product.shopId] = groups[x.product.shopId] || []).push(x); });
+    let sub = 0, del = 0, problem = false;
 
-  let subtotalAll = 0;
-  let deliveryAll = 0;
-  let hasDeliveryError = false;
-
-  const shopBlocksHtml = Object.entries(groups).map(([shopId, entries]) => {
-    const shop = findShop(shopId) || { name: "Handmade Shop" };
-    const charge = city ? getShippingFee(shopId, city) : null;
-    let shopSub = 0;
-    let shopError = false;
-
-    const linesHtml = entries.map(({ item, product }) => {
-      const qty = Number(item.qty);
-      const lineTotal = product.price * qty;
-      shopSub += lineTotal;
-
-      const ok = city ? isDeliverable(product, city) : true;
-      if (city && !ok) {
-        shopError = true;
-        hasDeliveryError = true;
-      }
-
-      const varText = item.variation && typeof item.variation === "object"
-        ? Object.entries(item.variation)
-            .filter(([, v]) => v)
-            .map(([k, v]) => `${esc(k)}: ${esc(v)}`)
-            .join(", ")
-        : "";
-
-      return `
-        <div class="summary-line">
-          <span>
-            ${esc(product.title)} &times; ${qty}
-            ${varText ? `<br><small class="muted">${varText}</small>` : ""}
-            ${city && !ok ? `<br><small class="field-error">Cannot deliver to ${esc(city)}${product.isBakingItem ? " (Lahore only)" : ""}</small>` : ""}
-          </span>
-          <strong>${formatPKR(lineTotal)}</strong>
-        </div>`;
+    const blocks = Object.entries(groups).map(([shopId, entries]) => {
+      const shop = getShop(shopId) || { name: "Handmade Shop" };
+      const fee = city ? getDeliveryCharge(shopId, city) : null;
+      let shopSub = 0, shopErr = false;
+      const rows = entries.map(({ item, product }) => {
+        const line = product.price * Number(item.qty);
+        shopSub += line;
+        const ok = city ? canDeliver(product, city) : true;
+        if (!ok) { shopErr = true; problem = true; }
+        const v = formatVariationText(item.variation);
+        return `<div class="summary-line"><span>${esc(product.title)} &times; ${Number(item.qty)}
+          ${v ? `<br><small class="muted">${esc(v)}</small>` : ""}
+          ${!ok ? `<br><small class="field-error">Cannot deliver to ${esc(city)}${product.isBakingItem ? " (Lahore only)" : ""}</small>` : ""}</span>
+          <strong>${formatPKR(line)}</strong></div>`;
+      }).join("");
+      sub += shopSub;
+      if (city && fee !== null && !shopErr) del += fee;
+      const feeHtml = !city ? `<span class="muted">Select address</span>` : fee !== null && !shopErr ? formatPKR(fee) : `<span class="field-error">Unavailable</span>`;
+      return `<div class="summary-shop-block">
+        <div class="summary-shop-title"><span>${esc(shop.name)}</span><span class="badge badge-made">1 Parcel</span></div>
+        ${rows}
+        <div class="summary-line delivery"><span>Delivery${city ? ` (${esc(city)})` : ""}</span><span>${feeHtml}</span></div></div>`;
     }).join("");
 
-    subtotalAll += shopSub;
-    if (city && charge !== null && !shopError) {
-      deliveryAll += charge;
-    }
-
-    let deliveryDisplay = `<span class="muted">Select address</span>`;
-    if (city) {
-      deliveryDisplay = (charge !== null && !shopError)
-        ? formatPKR(charge)
-        : `<span class="field-error">Unavailable</span>`;
-    }
-
-    return `
-      <div class="summary-shop-block">
-        <div class="summary-shop-title">
-          <span>${esc(shop.name)}</span>
-          <span class="badge badge-made">1 Parcel</span>
-        </div>
-        ${linesHtml}
-        <div class="summary-line delivery">
-          <span>Delivery${city ? ` (${esc(city)})` : ""}</span>
-          <span>${deliveryDisplay}</span>
-        </div>
-      </div>`;
-  }).join("");
-
-  const shopCount = Object.keys(groups).length;
-  summaryEl.innerHTML = `
-    <h3>Order Summary</h3>
-    <p class="muted" style="font-size: 0.85rem; margin-top: -0.3rem;">
-      ${city ? `Delivering to <strong>${esc(city)}</strong>` : "Choose or add a delivery address to calculate shipping"}
-    </p>
-    ${shopBlocksHtml}
-    <div class="summary-totals">
-      <div class="summary-total-row">
-        <span>Subtotal</span>
-        <span>${formatPKR(subtotalAll)}</span>
+    const n = Object.keys(groups).length;
+    box.innerHTML = `
+      <h3>Order Summary</h3>
+      <p class="muted" style="font-size:0.85rem;margin-top:-0.3rem;">${city ? `Delivering to <strong>${esc(city)}</strong>` : "Choose or add a delivery address to calculate shipping"}</p>
+      ${blocks}
+      <div class="summary-totals">
+        <div class="summary-total-row"><span>Subtotal</span><span>${formatPKR(sub)}</span></div>
+        <div class="summary-total-row"><span>Total Delivery (${n} shop${n > 1 ? "s" : ""})</span><span>${city ? formatPKR(del) : "—"}</span></div>
+        <div class="summary-total-row grand"><span>Total Payable (COD)</span><span>${formatPKR(sub + del)}</span></div>
       </div>
-      <div class="summary-total-row">
-        <span>Total Delivery (${shopCount} shop${shopCount > 1 ? "s" : ""})</span>
-        <span>${city ? formatPKR(deliveryAll) : "—"}</span>
-      </div>
-      <div class="summary-total-row grand">
-        <span>Total Payable (COD)</span>
-        <span>${formatPKR(subtotalAll + deliveryAll)}</span>
-      </div>
-    </div>
-    ${hasDeliveryError
-      ? `<p class="field-error" style="margin-top: 0.75rem;">Some items cannot be delivered to ${esc(city)}. Choose another address or remove those items in your cart.</p>`
-      : ""}`;
-
-  if (placeBtn) placeBtn.disabled = Boolean(hasDeliveryError);
-}
-
-function sendOrderConfirmationEmail(user, ordersList) {
-  const recipientEmail = (user && user.email) ? user.email : "customer@whimsypotli.pk";
-  const recipientName = (user && user.name) ? user.name : "Valued Customer";
-  const orderIds = ordersList.map(o => `#${o.id}`).join(", ");
-  const grandTotal = ordersList.reduce((sum, o) => sum + Number(o.total || 0), 0);
-
-  const emailRecord = {
-    id: `mail-${Date.now()}`,
-    to: recipientEmail,
-    toName: recipientName,
-    subject: `Order Confirmed (${orderIds}) - Whimsy Potli`,
-    orderIds: ordersList.map(o => o.id),
-    total: grandTotal,
-    paymentMethod: "COD",
-    sentAt: new Date().toISOString()
-  };
-
-  const existingLogs = readJSON("emailLogs", []);
-  localStorage.setItem("emailLogs", JSON.stringify([emailRecord, ...existingLogs]));
-  localStorage.setItem("lastConfirmationEmail", JSON.stringify(emailRecord));
-
-  // Optional: If EmailJS SDK is loaded on checkout.html, send a real email automatically
-  if (typeof emailjs !== "undefined" && window.EMAILJS_SERVICE_ID && window.EMAILJS_TEMPLATE_ID) {
-    emailjs.send(window.EMAILJS_SERVICE_ID, window.EMAILJS_TEMPLATE_ID, {
-      to_email: recipientEmail,
-      to_name: recipientName,
-      order_id: orderIds,
-      order_total: `Rs. ${grandTotal}`,
-      payment_method: "Cash on Delivery (COD)"
-    }).catch(() => {});
-  }
-}
-
-function handlePlaceOrder(e) {
-  e.preventDefault();
-  showCheckoutAlert("");
-
-  const user = getCheckoutUser();
-  if (!user) {
-    window.location.href = "login.html";
-    return;
+      ${problem ? `<p class="field-error" style="margin-top:0.75rem;">Some items cannot be delivered to ${esc(city)}. Choose another address or remove those items in your cart.</p>` : ""}`;
+    btn.disabled = problem || placing;
   }
 
-  if (!activeDeliveryAddress) {
-    const streetTyped = document.getElementById("addrStreet").value.trim();
-    const phoneTyped = document.getElementById("addrPhone").value.trim();
-    if (streetTyped && phoneTyped) {
-      handleAddNewAddress();
+  function placeOrder(e) {
+    e.preventDefault();
+    if (placing) return;
+    alertMsg("");
+
+    if (!activeAddress && $("addrStreet").value.trim() && !addNewAddress()) return;
+    if (!activeAddress) { alertMsg("Please select a saved address or add a new delivery address."); return; }
+    const addrErr = validateAddress(activeAddress);
+    if (addrErr) { alertMsg(addrErr); return; }
+
+    const lines = cartLines();
+    if (!lines.length) { window.location.href = "cart.html"; return; }
+
+    // Live stock check (sab variations mila kar)
+    const need = {};
+    lines.forEach(({ item }) => { need[item.productId] = (need[item.productId] || 0) + Number(item.qty); });
+    for (const [pid, q] of Object.entries(need)) {
+      const p = getProduct(pid);
+      if (!p || q > Number(p.stock)) { alertMsg(`Sorry, only ${p ? p.stock : 0} left in stock for "${p ? p.title : "an item"}". Please update your cart.`); return; }
     }
-  }
-
-  if (!activeDeliveryAddress) {
-    showCheckoutAlert("Please select a saved address or click \"+ Add a new address\" to enter your delivery details.");
-    return;
-  }
-
-  const cart = getCheckoutCart();
-  const validItems = cart
-    .map(item => ({ item, product: findProduct(item.productId) }))
-    .filter(entry => entry.product && Number(entry.item.qty) > 0);
-
-  if (validItems.length === 0) {
-    window.location.href = "cart.html";
-    return;
-  }
-
-  for (const { item, product } of validItems) {
-    if (!isDeliverable(product, activeDeliveryAddress.city)) {
-      showCheckoutAlert(`"${product.title}" cannot be delivered to ${activeDeliveryAddress.city}.`);
-      return;
+    for (const { product } of lines) {
+      if (!canDeliver(product, activeAddress.city)) { alertMsg(`"${product.title}" cannot be delivered to ${activeAddress.city}.`); return; }
     }
-    if (Number(item.qty) > Number(product.stock)) {
-      showCheckoutAlert(`Sorry, only ${product.stock} left in stock for "${product.title}".`);
-      return;
-    }
-  }
 
-  // COD is the only payment method
-  const paymentMethod = "cod";
-  const paymentStatus = "pending";
-  const giftMessage = document.getElementById("giftMessage").value.trim();
+    placing = true;
+    $("placeOrderBtn").disabled = true;
+    $("placeOrderBtn").textContent = "Placing order...";
 
-  const groups = {};
-  validItems.forEach(entry => {
-    const sId = entry.item.shopId || entry.product.shopId;
-    if (!groups[sId]) groups[sId] = [];
-    groups[sId].push(entry);
-  });
+    const gift = cleanText($("giftMessage").value, LIMITS.giftMessage);
+    const now = new Date().toISOString();
+    const stamp = Date.now().toString(36).toUpperCase();
+    const groups = {};
+    lines.forEach((x) => { (groups[x.product.shopId] = groups[x.product.shopId] || []).push(x); });
 
-  const existingOrders = readJSON("orders", []);
-  const createdOrders = [];
-  const baseTimestamp = Date.now();
-  const nowIso = new Date().toISOString();
-
-  Object.entries(groups).forEach(([shopId, entries]) => {
-    let subtotal = 0;
-    const orderItems = entries.map(({ item, product }) => {
-      const qty = Number(item.qty);
-      subtotal += product.price * qty;
+    const created = Object.entries(groups).map(([shopId, entries], i) => {
+      let subtotal = 0;
+      const items = entries.map(({ item, product }) => {
+        subtotal += product.price * Number(item.qty);
+        // snapshot: price/title order ke waqt jo tha wahi rahega
+        return { productId: product.id, title: product.title, price: product.price, qty: Number(item.qty), variation: item.variation || {}, notes: item.notes || {} };
+      });
+      const deliveryCharge = getDeliveryCharge(shopId, activeAddress.city) || 0;
       return {
-        productId: product.id,
-        title: product.title,
-        price: product.price,
-        qty: qty,
-        variation: item.variation || {}
+        id: `WP-${stamp}-${i + 1}${randomHex(2).toUpperCase()}`,
+        userId: user.id, shopId, items,
+        address: { ...activeAddress },
+        paymentMethod: "cod", paymentStatus: "pending",
+        subtotal, deliveryCharge, total: subtotal + deliveryCharge,
+        giftMessage: gift, status: "Placed",
+        tracking: { courier: "", trackingNo: "", note: "" },
+        history: [{ status: "Placed", at: now, by: "buyer" }],
+        createdAt: now
       };
     });
 
-    const deliveryCharge = getShippingFee(shopId, activeDeliveryAddress.city) || 0;
-    createdOrders.push({
-      id: `o${baseTimestamp}-${shopId}`,
-      userId: user.id,
-      shopId: shopId,
-      items: orderItems,
-      address: { ...activeDeliveryAddress },
-      paymentMethod: paymentMethod,
-      paymentStatus: paymentStatus,
-      subtotal: subtotal,
-      deliveryCharge: deliveryCharge,
-      total: subtotal + deliveryCharge,
-      giftMessage: giftMessage,
-      status: "Placed",
-      tracking: { courier: "", trackingNo: "", note: "" },
-      createdAt: nowIso
+    const products = getProducts();
+    Object.entries(need).forEach(([pid, q]) => {
+      const p = products.find((x) => x.id === pid);
+      if (p) p.stock = Math.max(0, Number(p.stock) - q);
     });
+
+    if (!saveOrders([...created, ...getOrders()]) || !saveProducts(products)) {
+      placing = false;
+      $("placeOrderBtn").textContent = "Place Order (COD)";
+      renderSummary();
+      alertMsg("Could not save your order. Please try again.");
+      return;
+    }
+
+    // Phase 1: email simulate (Phase 2 mein backend se real email)
+    const logs = Store.get("emailLogs", []);
+    Store.set("emailLogs", [{ id: "mail-" + Date.now(), to: user.email, subject: `Order Confirmed (${created.map((o) => o.id).join(", ")})`,
+      orderIds: created.map((o) => o.id), total: created.reduce((s, o) => s + o.total, 0), sentAt: now }, ...(Array.isArray(logs) ? logs : [])].slice(0, 50));
+
+    saveCart([]);
+    window.location.href = `order-confirmation.html?ids=${encodeURIComponent(created.map((o) => o.id).join(","))}`;
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    $("addrCity").innerHTML = CITIES.map((c) => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+    $("addrLabel").maxLength = LIMITS.label;
+    $("addrPhone").maxLength = 15;
+    $("addrStreet").maxLength = LIMITS.street;
+    $("giftMessage").maxLength = LIMITS.giftMessage;
+
+    $("savedAddressSelect").addEventListener("change", (e) => {
+      const list = savedAddresses();
+      const i = e.target.value;
+      if (i !== "" && list[Number(i)]) useAddress(list[Number(i)], Number(i));
+      else { activeAddress = null; $("savedLookupStatus").textContent = ""; drawActive(); renderSummary(); }
+    });
+    $("toggleNewAddrBtn").addEventListener("click", () => {
+      const form = $("newAddressForm");
+      if (form.style.display === "none") {
+        $("savedAddressSelect").value = "";
+        activeAddress = null;
+        $("savedLookupStatus").textContent = "";
+        drawActive();
+        renderSummary();
+        form.style.display = "block";
+        $("toggleNewAddrBtn").textContent = "Cancel new address";
+      } else closeNewForm();
+    });
+    $("applyNewAddrBtn").addEventListener("click", addNewAddress);
+    $("checkoutForm").addEventListener("submit", placeOrder);
+
+    fillSaved();
+    const list = savedAddresses();
+    if (list.length === 1) useAddress(list[0], 0);
+    drawActive();
+    renderSummary();
   });
-
-  localStorage.setItem("orders", JSON.stringify([...createdOrders, ...existingOrders]));
-
-  // Reduce product stock
-  const storedProducts = readJSON("products", null);
-  const currentProducts = Array.isArray(storedProducts) ? storedProducts : PRODUCTS;
-  const updatedProducts = currentProducts.map(prod => {
-    const orderedQty = validItems
-      .filter(entry => entry.product.id === prod.id)
-      .reduce((sum, entry) => sum + Number(entry.item.qty), 0);
-    return orderedQty > 0
-      ? { ...prod, stock: Math.max(0, Number(prod.stock) - orderedQty) }
-      : prod;
-  });
-  localStorage.setItem("products", JSON.stringify(updatedProducts));
-
-  // Dispatch order confirmation email receipt
-  sendOrderConfirmationEmail(user, createdOrders);
-
-  localStorage.setItem("cart", JSON.stringify([]));
-  if (typeof renderNavbar === "function") renderNavbar();
-
-  const idsParam = encodeURIComponent(createdOrders.map(o => o.id).join(","));
-  window.location.href = `order-confirmation.html?ids=${idsParam}`;
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  if (!getCheckoutUser()) {
-    window.location.href = "login.html";
-    return;
-  }
-
-  const citySelect = document.getElementById("addrCity");
-  if (citySelect && typeof CITIES !== "undefined" && Array.isArray(CITIES)) {
-    citySelect.innerHTML = CITIES.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-  }
-
-  const savedSelect = document.getElementById("savedAddressSelect");
-  if (savedSelect) {
-    savedSelect.addEventListener("change", (e) => {
-      const idx = e.target.value;
-      const saved = getSavedAddresses();
-      if (idx !== "" && saved[Number(idx)]) {
-        applySavedAddress(saved[Number(idx)], Number(idx));
-      } else {
-        activeDeliveryAddress = null;
-        setLookupStatus("");
-        renderActiveDeliveryBlock();
-        renderCheckoutSummary();
-      }
-    });
-  }
-
-  const toggleNewBtn = document.getElementById("toggleNewAddrBtn");
-  const newForm = document.getElementById("newAddressForm");
-  if (toggleNewBtn && newForm) {
-    toggleNewBtn.addEventListener("click", () => {
-      const isHidden = newForm.style.display === "none";
-      if (isHidden) {
-        if (savedSelect) savedSelect.value = "";
-        activeDeliveryAddress = null;
-        setLookupStatus("");
-        renderActiveDeliveryBlock();
-        renderCheckoutSummary();
-        newForm.style.display = "block";
-        toggleNewBtn.textContent = "Cancel new address";
-      } else {
-        closeNewAddressForm();
-      }
-    });
-  }
-
-  const applyNewBtn = document.getElementById("applyNewAddrBtn");
-  if (applyNewBtn) {
-    applyNewBtn.addEventListener("click", handleAddNewAddress);
-  }
-
-  populateSavedAddressDropdown();
-  renderActiveDeliveryBlock();
-  renderCheckoutSummary();
-
-  const form = document.getElementById("checkoutForm");
-  if (form) {
-    form.addEventListener("submit", handlePlaceOrder);
-  }
-});
+})();
