@@ -67,13 +67,23 @@
   }
 
   /* ---------- Categories: 6 saaf cards (subcategories ab ☰ menu mein hain) ---------- */
+  // Category card photos (put the 2 missing photos in /images with these exact names)
+  const CATEGORY_IMAGES = {
+    crochet: "images/Crochet.jpeg",
+    candles: "images/Candles.jpg",
+    cakes: "images/cake.jpg",
+    paintings: "images/paintings.jpg",
+    "pipe-cleaners": "images/pipe-cleaners.jpg",
+    "gift-baskets": "images/gift-baskets.jpg",
+  };
   const chips = $("homeCategoryChips");
   if (chips) {
     const prods = getVisibleProducts();
     chips.innerHTML = CATEGORIES.map((c) => {
       const n = prods.filter((p) => p.category === c).length;
+      const img = CATEGORY_IMAGES[c];
       return `<a href="html/featured-products.html?category=${encodeURIComponent(c)}" class="cat-card">
-        <span class="cat-emoji" aria-hidden="true">${esc(categoryEmoji(c))}</span>
+        ${img ? `<img class="cat-bg-img" src="${esc(img)}" alt="" loading="lazy" data-fallback="${esc(categoryEmoji(c))}" data-fallback-class="cat-img-fallback">` : `<span class="cat-img-fallback" aria-hidden="true">${esc(categoryEmoji(c))}</span>`}
         <span class="cat-name">${esc(categoryLabel(c))}</span>
         <span class="cat-count">${n} item${n === 1 ? "" : "s"}</span></a>`;
     }).join("");
