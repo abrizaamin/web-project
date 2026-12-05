@@ -10,7 +10,7 @@
   align-items: center;
   gap: 1rem;
   padding-bottom: 1.15rem;
-  border-bottom: 1.5px dashed var(--maroon);
+  border-bottom: 1px solid var(--line);
   margin-bottom: 1rem;
 }
 
@@ -23,7 +23,7 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.5rem 1rem;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background-color: #fff;
   color: var(--maroon);
@@ -75,7 +75,7 @@
 .p2-pill-btn {
   padding: 0.42rem 0.9rem;
   border-radius: 999px;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   background: #fff;
   color: var(--maroon);
   font-family: inherit;
@@ -98,7 +98,7 @@
 }
 
 .shop-card {
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1.15rem;
   background-color: #fff;
@@ -134,7 +134,7 @@
   gap: 0.25rem;
   padding: 0.2rem 0.65rem;
   border-radius: 999px;
-  border: 1px dashed var(--maroon);
+  border: 1px solid var(--line);
   background-color: rgba(255, 228, 236, 0.35);
   color: var(--maroon);
   font-size: 0.78rem;
@@ -167,7 +167,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1rem 1.25rem;
   margin-bottom: 1.25rem;
@@ -192,7 +192,7 @@
 .btn-back-shops {
   padding: 0.48rem 0.95rem;
   border-radius: 999px;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   background-color: #fff;
   color: var(--maroon);
   font-family: inherit;
@@ -213,7 +213,7 @@
 }
 
 .filter-sidebar {
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1.15rem;
   background-color: #fff;
@@ -292,7 +292,7 @@
 }
 
 .product-card {
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 0.9rem;
   background-color: #fff;
@@ -314,7 +314,7 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: 12px;
-  border: 1px dashed var(--maroon);
+  border: 1px solid var(--line);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -372,7 +372,7 @@
 
 .p2-empty-state {
   grid-column: 1 / -1;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 2rem 1.25rem;
   text-align: center;
@@ -435,7 +435,7 @@
 .mode-tab-btn {
   padding: 0.55rem 1.15rem;
   border-radius: 999px;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   background-color: #fff;
   color: var(--maroon);
   font-family: inherit;
@@ -450,7 +450,7 @@
 
 .p2-empty-state {
   grid-column: 1 / -1;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1.75rem;
   text-align: center;

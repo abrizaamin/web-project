@@ -1,0 +1,154 @@
+/* motion.css - Animations & stylish touches (isi theme ke colors mein).
+   Sirf transform/opacity animate hote hain taake phone par bhi smooth chalen.
+   Jis user ne "reduce motion" setting on ki ho, us ke liye sab animations band (neeche). */
+
+/* ---------- Page load ---------- */
+@keyframes wp-fade-up { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@keyframes wp-fade-in { from { opacity: 0; } to { opacity: 1; } }
+main { animation: wp-fade-in .45s ease both; }
+
+/* ---------- Scroll reveal (motion.js .reveal / .is-visible lagata hai) ---------- */
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .7, .2, 1); transition-delay: var(--d, 0ms); }
+.reveal.is-visible { opacity: 1; transform: none; }
+
+/* ---------- Navbar: scroll par halka shadow + chhota ---------- */
+.navbar { transition: box-shadow .25s ease, padding .25s ease, background .25s ease; }
+body.is-scrolled .navbar { box-shadow: 0 8px 24px rgba(107, 42, 58, .12); }
+.nav-dot.bump { animation: wp-bump .5s ease; }
+@keyframes wp-bump { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
+
+/* ---------- Hero ---------- */
+.hero-card { position: relative; overflow: hidden; isolation: isolate; }
+.hero-card::before, .hero-card::after {
+  content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(60px); opacity: .45; pointer-events: none;
+}
+.hero-card::before { width: 380px; height: 380px; background: var(--blush); top: -120px; left: -80px; animation: wp-blob 22s ease-in-out infinite alternate; }
+.hero-card::after { width: 320px; height: 320px; background: var(--matcha-soft); bottom: -140px; right: 20%; animation: wp-blob 26s ease-in-out infinite alternate-reverse; }
+@keyframes wp-blob { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(60px, 30px) scale(1.15); } 100% { transform: translate(-30px, 50px) scale(.95); } }
+
+.hero-copy > * { animation: wp-fade-up .7s cubic-bezier(.2, .7, .2, 1) both; }
+.hero-copy > *:nth-child(1) { animation-delay: .05s; }
+.hero-copy > *:nth-child(2) { animation-delay: .15s; }
+.hero-copy > *:nth-child(3) { animation-delay: .25s; }
+.hero-copy > *:nth-child(4) { animation-delay: .35s; }
+.hero-copy > *:nth-child(5) { animation-delay: .45s; }
+.hero-copy > *:nth-child(6) { animation-delay: .55s; }
+
+/* Heading mein shimmer wala lafz */
+.text-shimmer {
+  background: linear-gradient(90deg, var(--maroon) 0%, var(--rose-deep) 35%, #e7a3b3 50%, var(--rose-deep) 65%, var(--maroon) 100%);
+  background-size: 250% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: wp-shimmer 9s linear infinite;
+}
+@keyframes wp-shimmer { to { background-position: -250% center; } }
+
+/* Collage tiles: aahista tairti hain, hover par 3D tilt (motion.js) */
+.potli-collage { perspective: 900px; }
+.collage-tile { transform-style: preserve-3d; transition: transform .35s cubic-bezier(.2, .7, .2, 1), box-shadow .35s ease; }
+.collage-tile:hover { box-shadow: 0 22px 40px rgba(74, 44, 42, .25); }
+.collage-tile img { transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+.collage-tile:hover img { transform: scale(1.06); }
+.potli-collage .collage-tile { animation: wp-fade-up .8s cubic-bezier(.2, .7, .2, 1) both; }
+.potli-collage .collage-tile:nth-child(2) { animation-delay: .12s; }
+.potli-collage .collage-tile:nth-child(3) { animation-delay: .24s; }
+.potli-collage .collage-tile:nth-child(4) { animation-delay: .36s; }
+
+.hero-deco { display: none; } /* decent look: floating emojis band */
+
+/* Buttons par chamak (shine sweep) */
+.btn-explore-pill, .btn-planner-pill, .add-cart-btn, .btn-primary, .btn-main, .btn-matcha, .drawer-sell, .btn-addall {
+  position: relative; overflow: hidden; isolation: isolate;
+}
+.btn-explore-pill::after, .btn-planner-pill::after, .add-cart-btn::after, .btn-primary::after, .btn-main::after, .btn-matcha::after, .drawer-sell::after, .btn-addall::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .28) 50%, transparent 65%);
+  transform: translateX(-120%); transition: transform .7s ease;
+}
+.btn-explore-pill:hover::after, .btn-planner-pill:hover::after, .add-cart-btn:hover::after, .btn-primary:hover::after,
+.btn-main:hover::after, .btn-matcha:hover::after, .drawer-sell:hover::after, .btn-addall:hover::after { transform: translateX(120%); }
+
+
+/* ---------- Trust ticker (hero ke neeche chalti patti) ---------- */
+.ticker { overflow: hidden; margin: 1.4rem 0 0; background: transparent; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: .8rem 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.ticker-track { display: flex; gap: 3rem; width: max-content; animation: wp-ticker 48s linear infinite; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+.ticker span { color: var(--cocoa-soft); font-weight: 700; white-space: nowrap; font-size: .9rem; letter-spacing: .02em; }
+.ticker span b { color: var(--rose); font-weight: 800; margin-right: .6rem; }
+@keyframes wp-ticker { to { transform: translateX(-50%); } }
+
+/* ---------- Section headings: hand-drawn underline ---------- */
+.section-heading-row h2, .extras-section h2 { position: relative; display: inline-block; }
+.section-heading-row h2::after, .extras-section h2::after {
+  content: ""; position: absolute; left: 0; bottom: -6px; height: 8px; width: 100%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5 Q 50 1 100 4 T 198 3' fill='none' stroke='%23d98a9b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat center / 100% 100%;
+  transform: scaleX(0); transform-origin: left; transition: transform .8s cubic-bezier(.2, .7, .2, 1) .2s;
+}
+.revealed .section-heading-row h2::after, .revealed.extras-section h2::after, .revealed h2::after { transform: scaleX(1); }
+
+/* ---------- Cards ---------- */
+.wp-card, .cat-card, .p2-shop-card, .shop-card, .gift-card { will-change: transform; }
+.cat-card:hover .cat-emoji { animation: wp-wiggle .6s ease; }
+@keyframes wp-wiggle { 0%, 100% { transform: rotate(0) scale(1); } 40% { transform: rotate(-6deg) scale(1.08); } 70% { transform: rotate(4deg) scale(1.06); } }
+.cat-emoji { transition: background .2s ease; }
+.cat-card:hover .cat-emoji { background: #f6cdd7; }
+
+/* Wishlist dil "pop" + chhote dil udte hain */
+.wish-btn.pop, .wish-inline.pop { animation: wp-heart .55s cubic-bezier(.2, .9, .3, 1.4); }
+@keyframes wp-heart { 0% { transform: scale(1); } 35% { transform: scale(1.45); } 60% { transform: scale(.9); } 100% { transform: scale(1); } }
+.heart-burst { position: fixed; z-index: 10001; pointer-events: none; font-size: 14px; color: var(--rose-deep); animation: wp-burst .9s ease-out forwards; }
+@keyframes wp-burst { from { opacity: 1; transform: translate(0, 0) scale(.6); } to { opacity: 0; transform: translate(var(--x), var(--y)) scale(1.3); } }
+
+/* Add to bag par cart ki taraf udta hua item */
+.fly-dot { position: fixed; z-index: 10001; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--rose-deep); color: #fff; font-size: 14px; pointer-events: none; box-shadow: 0 6px 16px rgba(107, 42, 58, .35);
+  transition: transform .75s cubic-bezier(.5, -.3, .6, 1), opacity .75s ease; }
+
+/* Click ripple (buttons) */
+.ripple { position: absolute; border-radius: 50%; transform: scale(0); background: rgba(255, 255, 255, .3); animation: wp-ripple .6s ease-out forwards; pointer-events: none; }
+@keyframes wp-ripple { to { transform: scale(4); opacity: 0; } }
+
+/* ---------- Toasts slide in ---------- */
+.wp-toast { animation: wp-toast-in .35s cubic-bezier(.2, .9, .3, 1.2); }
+@keyframes wp-toast-in { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* ---------- Drawer items stagger ---------- */
+.site-drawer.is-open .drawer-list > li { animation: wp-slide-in .4s ease both; }
+.site-drawer.is-open .drawer-list > li:nth-child(1) { animation-delay: .05s; }
+.site-drawer.is-open .drawer-list > li:nth-child(2) { animation-delay: .09s; }
+.site-drawer.is-open .drawer-list > li:nth-child(3) { animation-delay: .13s; }
+.site-drawer.is-open .drawer-list > li:nth-child(4) { animation-delay: .17s; }
+.site-drawer.is-open .drawer-list > li:nth-child(5) { animation-delay: .21s; }
+.site-drawer.is-open .drawer-list > li:nth-child(6) { animation-delay: .25s; }
+@keyframes wp-slide-in { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: none; } }
+.drawer-subs { animation: wp-fade-up .3s ease both; }
+
+/* ---------- Back to top ---------- */
+.to-top {
+  position: fixed; right: 18px; bottom: 18px; z-index: 800; width: 48px; height: 48px; border-radius: 50%;
+  border: 0; cursor: pointer; background: var(--maroon); color: var(--cream); font-size: 1.3rem;
+  box-shadow: 0 10px 24px rgba(107, 42, 58, .3); opacity: 0; transform: translateY(20px) scale(.8);
+  transition: opacity .3s ease, transform .3s ease; pointer-events: none;
+}
+.to-top.show { opacity: 1; transform: none; pointer-events: auto; }
+.to-top:hover { background: var(--rose-deep); }
+
+/* ---------- Confetti (order confirmation / shop live) ---------- */
+.confetti { position: fixed; top: -14px; z-index: 10002; width: 10px; height: 14px; border-radius: 2px; pointer-events: none;
+  animation: wp-confetti var(--t, 2.6s) cubic-bezier(.25, .6, .4, 1) forwards; }
+@keyframes wp-confetti { to { transform: translate(var(--dx, 0), 105vh) rotate(var(--r, 540deg)); opacity: .9; } }
+
+/* ---------- Product page ---------- */
+.gallery-stage img { animation: wp-fade-in .35s ease; }
+.detail-price { animation: wp-fade-up .6s ease both .1s; }
+.review-bar .fill { transform-origin: left; animation: wp-grow 1s cubic-bezier(.2, .7, .2, 1) both .2s; }
+@keyframes wp-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.stars { display: inline-block; }
+
+/* ---------- Accessibility: reduce motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+  .ticker { display: none; }
+  .confetti, .heart-burst, .fly-dot, .hero-deco { display: none !important; }
+}

@@ -10,7 +10,7 @@
 /* ---------- Confirmation Hero ---------- */
 .confirm-hero {
   background: var(--white);
-  border: 2px dashed var(--matcha);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 2rem 1.5rem;
   text-align: center;
@@ -39,7 +39,7 @@
 
 .order-card {
   background: var(--white);
-  border: 2px dashed var(--rose);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 1.35rem;
   box-shadow: var(--shadow-soft);
@@ -53,7 +53,7 @@
   gap: 0.75rem;
   padding-bottom: 0.85rem;
   margin-bottom: 0.9rem;
-  border-bottom: 2px dashed var(--blush);
+  border-bottom: 1px solid var(--line);
 }
 
 .order-id {
@@ -112,7 +112,7 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   padding-top: 0.85rem;
-  border-top: 2px dashed var(--blush);
+  border-top: 1px solid var(--line);
 }
 
 .order-totals-mini {
@@ -128,7 +128,7 @@
 /* ---------- Tracking Page ---------- */
 .tracking-card {
   background: var(--white);
-  border: 2px dashed var(--rose);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 1.6rem;
   box-shadow: var(--shadow-soft);
@@ -168,7 +168,7 @@
 
 .empty-orders {
   background: var(--white);
-  border: 2px dashed var(--rose);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 3rem 1.5rem;
   text-align: center;

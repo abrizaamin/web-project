@@ -36,6 +36,15 @@
   --shadow-soft: 0 10px 30px rgba(107, 42, 58, 0.1);
   --space: 1rem;
   --container: 1160px;
+
+  /* v4 design tokens */
+  --line: #efe1d6;          /* halki border */
+  --surface: #ffffff;
+  --bg: #fffaf6;
+  --shadow-1: 0 1px 2px rgba(74, 44, 42, .04), 0 8px 24px rgba(107, 42, 58, .06);
+  --shadow-2: 0 2px 6px rgba(74, 44, 42, .05), 0 22px 44px rgba(107, 42, 58, .13);
+  --radius-card: 22px;
+  --font-head: "Fraunces", "DM Serif Display", Georgia, serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -85,7 +94,7 @@ h3 { font-size: 1.35rem; }
   gap: 1.5rem;
   padding: 1rem 1.25rem;
   background: var(--cream);
-  border-bottom: 2px dashed var(--blush);
+  border-bottom: 1px solid var(--line);
 }
 .navbar .logo { font-family: var(--font-display); font-size: 1.6rem; color: var(--maroon); text-decoration: none; }
 .navbar nav { display: flex; gap: 1.25rem; flex: 1; flex-wrap: wrap; }
@@ -147,7 +156,7 @@ h3 { font-size: 1.35rem; }
 /* ---------- Product card (stitched border = handmade feel) ---------- */
 .product-card {
   background: var(--white);
-  border: 2px dashed var(--rose);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 0.9rem;
   box-shadow: var(--shadow-soft);

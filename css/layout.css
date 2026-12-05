@@ -43,15 +43,15 @@ a { color: var(--k-rose-deep); }
 .nav-links a:hover { background: rgba(255,255,255,.65); }
 .nav-links a.nav-ai { background: var(--k-maroon); color: var(--k-cream); }
 .nav-links a.nav-ai:hover { background: var(--k-rose-deep); }
-.nav-links a.nav-cart { border: 2px dashed var(--k-rose-deep); }
-.nav-toggle { display: none; background: none; border: 2px dashed var(--k-maroon); color: var(--k-maroon);
+.nav-links a.nav-cart { border: 1px solid var(--line); }
+.nav-toggle { display: none; background: none; border: 1px solid var(--line); color: var(--k-maroon);
   border-radius: 10px; padding: 6px 12px; font-size: 1.2rem; cursor: pointer; }
 
 @media (max-width: 760px) {
   .nav-toggle { display: block; }
   .nav-links { display: none; position: absolute; left: 12px; right: 12px; top: 100%; margin-top: -8px;
     flex-direction: column; align-items: stretch; padding: 12px; background: var(--k-cream);
-    border: 2px dashed var(--k-rose); border-radius: 18px; }
+    border: 1px solid var(--line); border-radius: 18px; }
   .nav-links.open { display: flex; }
   .nav-links a { text-align: center; }
 }
@@ -83,7 +83,7 @@ a { color: var(--k-rose-deep); }
 .hero p.lead { font-size: 1.1rem; color: var(--k-cocoa-soft); max-width: 46ch; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
 .hero-stitch {
-  aspect-ratio: 1; border: 3px dashed var(--k-rose); border-radius: 36px; background: var(--k-blush);
+  aspect-ratio: 1; border: 1px solid var(--line); border-radius: 36px; background: var(--k-blush);
   display: grid; place-items: center; padding: 28px; text-align: center; transform: rotate(2deg);
   font-family: var(--f-hand); font-size: 1.8rem; color: var(--k-maroon);
 }
@@ -143,7 +143,7 @@ a { color: var(--k-rose-deep); }
 .back-btn {
   display: inline-flex; align-items: center; gap: 8px;
   padding: 8px 18px; border-radius: 999px;
-  border: 2px dashed var(--k-rose); background: var(--k-cream);
+  border: 1px solid var(--line); background: var(--k-cream);
   color: var(--k-maroon); font-weight: 700; text-decoration: none;
   transition: background .2s, transform .2s;
 }

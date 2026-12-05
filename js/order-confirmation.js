@@ -21,6 +21,7 @@
       return;
     }
 
+    if (typeof wpConfetti === "function") wpConfetti(90);
     mailEl.style.display = "block";
     mailEl.textContent = `📧 A confirmation will be sent to ${user.email}. (Real emails start in Phase 2.)`;
     if (matched.length > 1) {

@@ -9,7 +9,7 @@
   align-items: center;
   gap: 0.35rem;
   padding: 0.45rem 0.9rem;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background-color: #fff;
   color: var(--maroon);
@@ -24,7 +24,7 @@
   grid-template-columns: 1fr 1.15fr;
   gap: 2.25rem;
   align-items: start;
-  border: 2px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 22px;
   padding: 2rem;
   background-color: #fff;
@@ -34,7 +34,7 @@
 .gallery-stage {
   width: 100%;
   aspect-ratio: 4 / 3;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
   display: flex;
@@ -65,7 +65,7 @@
   width: 72px;
   height: 72px;
   padding: 0;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 12px;
   overflow: hidden;
   background-color: #fff;
@@ -126,13 +126,13 @@
   font-weight: 700;
   color: var(--maroon);
   background-color: rgba(226, 240, 217, 0.55);
-  border: 1px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0.28rem 0.75rem;
 }
 
 .baking-notice {
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 0.7rem 0.95rem;
   margin-bottom: 1.1rem;
@@ -150,7 +150,7 @@
 
 .maker-callout {
   padding: 0.75rem 1rem;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 12px;
   background-color: rgba(255, 255, 255, 0.8);
   margin-bottom: 1.25rem;
@@ -224,7 +224,7 @@
 }
 
 .not-found-box {
-  border: 2px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 2.25rem 1.5rem;
   text-align: center;
@@ -272,7 +272,7 @@
   gap: 0.3rem;
   padding: 0.24rem 0.75rem;
   border-radius: 999px;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   background-color: rgba(255, 228, 236, 0.45);
   color: var(--maroon);
   font-size: 0.82rem;
@@ -298,7 +298,7 @@
 .swatch-pill {
   padding: 0.38rem 0.85rem;
   border-radius: 999px;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   background-color: #fff;
   color: var(--maroon);
   font-family: inherit;
@@ -337,7 +337,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 0.58rem 0.75rem;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 12px;
   background-color: #fff;
   color: var(--maroon);
@@ -355,7 +355,7 @@
 .qty-stepper {
   display: inline-flex;
   align-items: center;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 999px;
   background-color: #fff;
   overflow: hidden;
@@ -387,7 +387,7 @@
 .detail-tabs-wrap {
   margin-top: 1.5rem;
   padding-top: 1.25rem;
-  border-top: 1.5px dashed var(--maroon);
+  border-top: 1px solid var(--line);
 }
 
 .detail-tabs {
@@ -400,7 +400,7 @@
 .detail-tab {
   padding: 0.45rem 0.95rem;
   border-radius: 999px;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   background-color: #fff;
   color: var(--maroon);
   font-family: inherit;
@@ -424,7 +424,7 @@
 }
 
 .info-panel-card {
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 14px;
   padding: 0.95rem 1.05rem;
   background-color: rgba(255, 228, 236, 0.22);
@@ -448,7 +448,7 @@
 }
 
 .detail-spec-row {
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 0.6rem 0.75rem;
   background-color: #fff;
@@ -483,7 +483,7 @@
   align-items: center;
   padding: 0.3rem 0.75rem;
   border-radius: 999px;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   background-color: #fff;
   color: var(--maroon);
   font-size: 0.82rem;
@@ -504,7 +504,7 @@
 
 .sold-by-card {
   margin-top: 1.35rem;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 1.05rem 1.15rem;
   background: linear-gradient(135deg, #fff 0%, rgba(226, 240, 217, 0.35) 100%);
@@ -521,7 +521,7 @@
   width: 52px;
   height: 52px;
   border-radius: 999px;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   overflow: hidden;
   display: flex;
   align-items: center;

@@ -10,7 +10,7 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   background: var(--white);
-  border: 2px dashed var(--rose);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: 0.85rem 1.25rem;
   margin-bottom: 1.75rem;
@@ -56,7 +56,7 @@
 /* Stitched Card */
 .stitched-card {
   background: var(--white);
-  border: 2px dashed var(--rose);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   box-shadow: var(--shadow-soft);
@@ -73,7 +73,7 @@
 
 .stat-card {
   background: var(--white);
-  border: 2px dashed var(--rose);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 1.5rem;
   box-shadow: var(--shadow-soft);
@@ -123,7 +123,7 @@
 .quick-link-card {
   display: block;
   background: var(--white);
-  border: 2px dashed var(--latte);
+  border: 1px solid var(--line);
   border-radius: var(--radius-md);
   padding: 1.25rem;
   text-decoration: none;
@@ -152,7 +152,7 @@
   width: 100%;
   overflow-x: auto;
   background: var(--white);
-  border: 2px dashed var(--rose);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-soft);
 }
@@ -170,7 +170,7 @@
   font-weight: 800;
   font-size: 0.9rem;
   padding: 0.9rem 1rem;
-  border-bottom: 2px dashed var(--rose);
+  border-bottom: 1px solid var(--line);
 }
 
 .seller-table td {
@@ -265,7 +265,7 @@
 /* Incoming Orders Cards */
 .order-card {
   background: var(--white);
-  border: 2px dashed var(--rose);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   padding: 1.4rem;
   box-shadow: var(--shadow-soft);
@@ -279,7 +279,7 @@
   flex-wrap: wrap;
   gap: 0.75rem;
   padding-bottom: 0.9rem;
-  border-bottom: 2px dashed var(--blush);
+  border-bottom: 1px solid var(--line);
   margin-bottom: 1rem;
 }
 
@@ -316,7 +316,7 @@
   text-align: center;
   padding: 3rem 1.5rem;
   background: var(--white);
-  border: 2px dashed var(--rose);
+  border: 1px solid var(--line);
   border-radius: var(--radius-lg);
 }
 

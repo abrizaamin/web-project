@@ -90,6 +90,13 @@ Phase 1 mein email simulate hoti hai aur **Admin → Email outbox** mein nazar a
 **Admin naya:** sidebar mein logo, Overview par total orders (poori site) + "Orders by shop" table + income KPI + plans ending soon,
 Orders page par shop filter (har shop ke alag orders), Shops mein plan status, **Payments** (proof verify), **Email outbox**.
 
+## Version 3: Animations
+`css/motion.css` + `js/motion.js` (har page par `common.js` ke baad). Scroll par cards/sections ka fade-up, hero mein tairte
+decorations + "Heart" par chamak, chalti hui trust patti, collage/category cards par 3D tilt, buttons par chamak + ripple,
+wishlist dil ka pop, "Add to bag" par item cart ki taraf udta hai, order hone par confetti, back-to-top button.
+Jin users ne phone/PC par "Reduce motion" on kiya ho, un ke liye animations khud band ho jati hain.
+Koi animation pasand na aaye to `motion.css` mein us ka block hata dein; baaki site par asar nahi parega.
+
 ## Testing checklist (team ke liye)
 1. Home → search "rose" → results. Filters aur sort try karein.
 2. Product kholein → neeche shop, reviews, "You may also like" dikhein.

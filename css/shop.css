@@ -8,7 +8,7 @@
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  border: 2px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 22px;
   padding: 1.75rem;
   margin-bottom: 2.25rem;
@@ -19,7 +19,7 @@
   width: 84px;
   height: 84px;
   border-radius: 999px;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -77,7 +77,7 @@
   align-items: center;
   padding: 0.32rem 0.8rem;
   border-radius: 999px;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   background-color: #fff;
   color: var(--maroon);
   font-size: 0.84rem;
@@ -87,7 +87,7 @@
 
 .shop-category-section {
   margin-bottom: 2.5rem;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 20px;
   padding: 1.4rem;
   background-color: #fff;
@@ -108,7 +108,7 @@
 .shop-subchip {
   padding: 0.38rem 0.85rem;
   border-radius: 999px;
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   background-color: rgba(255, 228, 236, 0.3);
   color: var(--maroon);
   font-family: inherit;
@@ -135,7 +135,7 @@
   margin: 0 0 0.75rem;
   font-size: 1.05rem;
   color: var(--maroon);
-  border-bottom: 1px dashed rgba(92, 34, 48, 0.25);
+  border-bottom: 1px solid var(--line);
   padding-bottom: 0.35rem;
 }
 
@@ -146,7 +146,7 @@
 }
 
 .product-card {
-  border: 1.5px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 0.85rem;
   background-color: #fff;
@@ -168,7 +168,7 @@
   width: 100%;
   aspect-ratio: 4 / 3;
   border-radius: 12px;
-  border: 1px dashed var(--maroon);
+  border: 1px solid var(--line);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -210,7 +210,7 @@
 }
 
 .shop-empty-box {
-  border: 2px dashed var(--maroon);
+  border: 1px solid var(--line);
   border-radius: 18px;
   padding: 2rem 1.25rem;
   text-align: center;
