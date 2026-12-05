@@ -7,17 +7,17 @@ const CATEGORIES = ["crochet", "candles", "cakes", "paintings", "pipe-cleaners",
 const CATEGORY_EMOJI = { crochet: "🧶", candles: "🕯️", cakes: "🎂", paintings: "🎨", "pipe-cleaners": "🌸", "gift-baskets": "🧺" };
 
 const SHOPS = [
-  { id: "s1", name: "Crochet Corner", city: "Lahore", logo: "images/shops/s1.jpg", banner: "images/shops/s1-banner.jpg",
+  { id: "s1", paidUntil: "2027-12-31T23:59:59.000Z", status: "active", name: "Crochet Corner", city: "Lahore", logo: "images/shops/s1.jpg", banner: "images/shops/s1-banner.jpg",
     about: "Handmade crochet flowers, keychains and bags.", deliveryCities: { Lahore: 150, Karachi: 300, Islamabad: 250, Multan: 280 } },
-  { id: "s2", name: "Sweet Oven", city: "Lahore", logo: "images/shops/s2.jpg", banner: "images/shops/s2-banner.jpg",
+  { id: "s2", paidUntil: "2027-12-31T23:59:59.000Z", status: "active", name: "Sweet Oven", city: "Lahore", logo: "images/shops/s2.jpg", banner: "images/shops/s2-banner.jpg",
     about: "Custom cakes, cupcakes and brownies baked fresh.", deliveryCities: { Lahore: 200 } },
-  { id: "s3", name: "Glow & Wick", city: "Lahore", logo: "images/shops/s3.jpg", banner: "images/shops/s3-banner.jpg",
+  { id: "s3", paidUntil: "2027-12-31T23:59:59.000Z", status: "active", name: "Glow & Wick", city: "Lahore", logo: "images/shops/s3.jpg", banner: "images/shops/s3-banner.jpg",
     about: "Scented soy candles poured in small batches.", deliveryCities: { Lahore: 150, Karachi: 280, Islamabad: 250, Faisalabad: 220 } },
-  { id: "s4", name: "Rang Studio", city: "Islamabad", logo: "images/shops/s4.jpg", banner: "images/shops/s4-banner.jpg",
+  { id: "s4", paidUntil: "2027-12-31T23:59:59.000Z", status: "active", name: "Rang Studio", city: "Islamabad", logo: "images/shops/s4.jpg", banner: "images/shops/s4-banner.jpg",
     about: "Original paintings and mini canvases.", deliveryCities: { Islamabad: 150, Lahore: 250, Karachi: 350 } },
-  { id: "s5", name: "Fuzzy Friends", city: "Karachi", logo: "images/shops/s5.jpg", banner: "images/shops/s5-banner.jpg",
+  { id: "s5", paidUntil: "2027-12-31T23:59:59.000Z", status: "active", name: "Fuzzy Friends", city: "Karachi", logo: "images/shops/s5.jpg", banner: "images/shops/s5-banner.jpg",
     about: "Pipe cleaner flowers, bouquets and cute figures.", deliveryCities: { Karachi: 150, Lahore: 280, Islamabad: 300 } },
-  { id: "s6", name: "Potli Baskets", city: "Lahore", logo: "images/shops/s6.jpg", banner: "images/shops/s6-banner.jpg",
+  { id: "s6", paidUntil: "2027-12-31T23:59:59.000Z", status: "active", name: "Potli Baskets", city: "Lahore", logo: "images/shops/s6.jpg", banner: "images/shops/s6-banner.jpg",
     about: "Ready-made gift baskets for every occasion.", deliveryCities: { Lahore: 180, Karachi: 320, Islamabad: 260, Faisalabad: 240, Multan: 260 } }
 ];
 
@@ -98,6 +98,22 @@ const ADMINS = [
 ];
 
 const ORDERS = [];
+
+/* ---------- Seller subscription (platform income) ----------
+   Seller ki shop tab hi live hoti hai jab (1) admin CNIC/bank verify kare aur (2) plan ki payment ka proof approve ho.
+   Leader: neeche apne ASLI account details daal dein. */
+const SELLER_PLANS = [
+  { id: "monthly", name: "Monthly", price: 2500, days: 30, note: "" },
+  { id: "quarterly", name: "3 Months", price: 7000, days: 90, note: "Save Rs 500" },
+  { id: "yearly", name: "Yearly", price: 25000, days: 365, note: "2 months free" }
+];
+const SUBSCRIPTION_GRACE_DAYS = 3; // expiry ke baad itne din shop chalti rahegi (renew karne ka time)
+const PLATFORM_PAYMENT_ACCOUNTS = [
+  { method: "bank", label: "Bank transfer (Meezan Bank)", title: "Whimsy Potli", account: "0123-4567890123", iban: "PK00MEZN0000000000000000" },
+  { method: "jazzcash", label: "JazzCash", title: "Whimsy Potli", account: "0300-0000000" },
+  { method: "easypaisa", label: "Easypaisa", title: "Whimsy Potli", account: "0345-0000000" }
+];
+const SUPPORT_EMAIL = "support@whimsypotli.pk";
 
 /* Kuch demo reviews taake ratings khaali na hon */
 const SEED_REVIEWS = [

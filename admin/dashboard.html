@@ -8,19 +8,22 @@
   <title>Admin Dashboard | Whimsy Potli</title>
   <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="icon" href="../images/logo.png">
 </head>
 <body class="admin-body">
   <div class="admin-shell" id="adminShell" hidden>
     <aside class="admin-side">
-      <div class="admin-brand">Whimsy Potli <small>Admin</small></div>
+      <div class="admin-brand"><img src="../images/logo.png" alt="" class="admin-brand-logo" data-fallback=""><span>Whimsy Potli <small>Admin</small></span></div>
       <nav class="admin-nav" id="adminNav" aria-label="Admin sections">
         <a href="#overview" data-view="overview">📊 Overview</a>
         <a href="#sellers" data-view="sellers">🪪 Seller Applications <span class="nav-badge" id="pendingBadge"></span></a>
+        <a href="#payments" data-view="payments">💳 Payments <span class="nav-badge" id="paymentBadge"></span></a>
         <a href="#shops" data-view="shops">🏪 Shops</a>
         <a href="#products" data-view="products">🧶 Products</a>
         <a href="#orders" data-view="orders">📦 Orders</a>
         <a href="#users" data-view="users">👥 Buyers</a>
         <a href="#reviews" data-view="reviews">⭐ Reviews</a>
+        <a href="#emails" data-view="emails">✉️ Email outbox</a>
         <a href="#settings" data-view="settings">⚙️ Settings</a>
       </nav>
       <div class="admin-side-foot">

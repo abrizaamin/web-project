@@ -15,7 +15,7 @@ const IN_HTML = PATH_NOW.includes("/html/");
 const IN_ADMIN = PATH_NOW.includes("/admin/");
 const ROOT = IN_HTML || IN_ADMIN ? "../" : "";
 const PAGES = IN_HTML ? "" : IN_ADMIN ? "../html/" : "html/";
-const DATA_VERSION = 3;
+const DATA_VERSION = 4;
 
 const ORDER_STATUSES = ["Placed", "Packed", "Shipped", "Delivered"];
 const ORDER_FLOW = { Placed: ["Packed", "Cancelled"], Packed: ["Shipped", "Cancelled"], Shipped: ["Delivered"], Delivered: [], Cancelled: [] };
@@ -302,7 +302,66 @@ function getShop(id) { return getShops().find((s) => s.id === id) || null; }
 const getLiveProduct = getProduct;
 const getLiveShop = getShop;
 
-function isShopActive(shop) { return Boolean(shop) && (shop.status || "active") === "active"; }
+/* ---------- Seller subscription ----------
+   state: "unpaid" (kabhi pay nahi kiya) | "active" | "grace" (expire, lekin 3 din ki mohlat) | "expired" */
+const DAY_MS = 24 * 60 * 60 * 1000;
+function subscriptionInfo(shop) {
+  if (!shop || !shop.paidUntil) return { state: "unpaid", paidUntil: null, daysLeft: 0 };
+  const until = new Date(shop.paidUntil).getTime();
+  if (Number.isNaN(until)) return { state: "unpaid", paidUntil: null, daysLeft: 0 };
+  const now = Date.now();
+  const daysLeft = Math.ceil((until - now) / DAY_MS);
+  if (now <= until) return { state: "active", paidUntil: shop.paidUntil, daysLeft };
+  if (now <= until + SUBSCRIPTION_GRACE_DAYS * DAY_MS) return { state: "grace", paidUntil: shop.paidUntil, daysLeft };
+  return { state: "expired", paidUntil: shop.paidUntil, daysLeft };
+}
+function getPlan(id) { return SELLER_PLANS.find((p) => p.id === id) || null; }
+
+// Buyers ko shop tab dikhti hai jab admin ne suspend na kiya ho AUR subscription paid ho
+function isShopActive(shop) {
+  if (!shop || (shop.status || "active") !== "active") return false;
+  const st = subscriptionInfo(shop).state;
+  return st === "active" || st === "grace";
+}
+
+/* ---------- Payments (subscription proofs) ---------- */
+function getPayments() {
+  const list = Store.get("payments", []);
+  return Array.isArray(list) ? list : [];
+}
+function savePayments(list) { return Store.set("payments", list); }
+
+/* ---------- Notifications + email (Phase 1: email simulate hoti hai, admin "Email outbox" mein dikhti hai) ---------- */
+function getAllNotifications() {
+  const list = Store.get("notifications", []);
+  return Array.isArray(list) ? list : [];
+}
+function getNotifications(userId) {
+  return getAllNotifications().filter((n) => n.userId === userId).sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+}
+function unreadNotificationCount(userId) { return getNotifications(userId).filter((n) => !n.read).length; }
+function markNotificationsRead(userId) {
+  const all = getAllNotifications();
+  all.forEach((n) => { if (n.userId === userId) n.read = true; });
+  Store.set("notifications", all);
+}
+function sendEmail(to, subject, body) {
+  const logs = Store.get("emailLogs", []);
+  const list = Array.isArray(logs) ? logs : [];
+  list.unshift({ id: "mail-" + Date.now() + randomHex(2), to: String(to), subject: cleanText(subject, 150), body: cleanText(body, 2000), sentAt: new Date().toISOString() });
+  Store.set("emailLogs", list.slice(0, 200));
+}
+// Dashboard notification + email dono
+function notifyUser(userId, title, body, link, withEmail) {
+  const all = getAllNotifications();
+  all.unshift({ id: "n" + Date.now() + randomHex(3), userId, title: cleanText(title, 120), body: cleanText(body, 600),
+    link: safeNext(link, ""), read: false, createdAt: new Date().toISOString() });
+  Store.set("notifications", all.slice(0, 500));
+  if (withEmail) {
+    const u = getUserById(userId);
+    if (u && u.email) sendEmail(u.email, title, `${body}\n\n— ${typeof SITE !== "undefined" ? SITE.name : "Whimsy Potli"} team`);
+  }
+}
 
 // Buyers ko sirf wo products dikhein jo hidden na hon aur shop active ho
 function getVisibleProducts() {
@@ -643,6 +702,16 @@ document.addEventListener("click", (e) => {
     });
     USERS.forEach((s) => { if (!migrated.some((u) => u.id === s.id)) migrated.push(s); });
     saveUsers(migrated);
+  }
+  // v4: subscription. Purani stored shops ko seed ki paidUntil do, baaki active shops ko 30 din ki mohlat
+  const shops = Store.get("shops", null);
+  if (Array.isArray(shops)) {
+    const seed = Object.fromEntries(SHOPS.map((x) => [x.id, x]));
+    shops.forEach((sh) => {
+      if (!sh.paidUntil) sh.paidUntil = seed[sh.id] ? seed[sh.id].paidUntil : new Date(Date.now() + 30 * DAY_MS).toISOString();
+      if (!sh.status) sh.status = "active";
+    });
+    saveShops(shops);
   }
   Store.remove("currentUser");
   Store.set("dataVersion", DATA_VERSION);

@@ -85,3 +85,11 @@ body.admin-auth {
 .wp-toast.is-ok { background: var(--matcha-deep); color: #fff; }
 .wp-toast.is-error { background: #8a2b25; color: #fff; }
 .wp-toast.hide { opacity: 0; }
+.admin-brand { display: flex; align-items: center; gap: 10px; }
+.admin-brand-logo { height: 46px; width: 46px; object-fit: contain; background: var(--cream); border-radius: 12px; padding: 3px; }
+.pill-paid { background: var(--matcha-soft); color: var(--matcha-deep); }
+.pill-unpaid, .pill-grace { background: #fff0c9; color: #7a5a00; }
+.pill-expired { background: #f6d9d6; color: #8a2b25; }
+.kpi-money { background: var(--matcha-soft); }
+.kpi-money strong { color: var(--matcha-deep); }
+code { background: var(--cream); padding: 0 .3rem; border-radius: 4px; }

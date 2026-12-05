@@ -66,14 +66,40 @@ css/features.css NEW  Styles for new components
 - Seller registration (Daraz style): Account → Business (shop name unique, NTN for companies) → CNIC (format, 18+, front/back photo) → Bank (IBAN checksum) → admin approval.
 - Admin panel: overview, seller verification (auto-checks + CNIC photos, approve/reject/suspend), shops, products (hide/delete), orders (dispute cancel), buyers (block), reviews (hide/delete), settings.
 
+## Version 2 (naya)
+**☰ Categories menu** — har page par upar left. Saari categories aur sub-categories, best sellers, new arrivals, account links.
+Mobile par yahi poora menu hai. Home page par ab sirf 6 saaf category cards hain.
+
+**Seller plan (platform ki income)**
+| Plan | Price | Din |
+|---|---|---|
+| Monthly | Rs 2,500 | 30 |
+| 3 Months | Rs 7,000 | 90 (Rs 500 bachat) |
+| Yearly | Rs 25,000 | 365 (2 mahine free) |
+
+Flow: Seller register (free) → Admin CNIC/bank **approve** → seller Studio khol kar products tayyar karta hai (shop abhi buyers ko nahi dikhti)
+→ **Plan & Billing** mein plan chun kar hamare account mein payment, phir TID + screenshot upload → Admin **Payments** mein verify
+→ shop LIVE → seller ko 🔔 notification + email. Plan khatam hone se 5 din pehle dashboard par reminder, expiry ke baad 3 din mohlat, phir shop hide.
+Renew karne par naya period purane period ke khatam hone ke baad se shuru hota hai (seller ke din zaya nahi hote).
+
+**Apne asli account details:** `js/data.js` mein `PLATFORM_PAYMENT_ACCOUNTS` (bank/JazzCash/Easypaisa) aur prices ke liye `SELLER_PLANS` badlein.
+
+**Notifications + email:** 🔔 navbar mein. Seller approve/reject, payment approve/reject, new order, order status (buyer) par notification banti hai.
+Phase 1 mein email simulate hoti hai aur **Admin → Email outbox** mein nazar aati hai. Phase 2 mein backend/EmailJS se asli email jayegi.
+
+**Admin naya:** sidebar mein logo, Overview par total orders (poori site) + "Orders by shop" table + income KPI + plans ending soon,
+Orders page par shop filter (har shop ke alag orders), Shops mein plan status, **Payments** (proof verify), **Email outbox**.
+
 ## Testing checklist (team ke liye)
 1. Home → search "rose" → results. Filters aur sort try karein.
 2. Product kholein → neeche shop, reviews, "You may also like" dikhein.
 3. buyer@test.com se login → heart dabayein → Wishlist → Add to cart → Checkout → Order place.
 4. My Orders → order cancel karein → stock wapis aana chahiye.
 5. Logout → "Become a seller" → poora form bharein (IBAN test: `PK36SCBL0000001123456702`, CNIC photo koi bhi image).
-6. Dashboard "under review" dikhaye. `admin/index.html` → login → password change → Seller Applications → Approve.
-7. Naye seller se login → product add (photo upload) → catalog mein search karein.
+6. Dashboard "under review" dikhaye. `admin/index.html` → login → password change → Seller Applications → Approve documents.
+7. Naye seller se login → "not live yet" banner → product add → catalog mein abhi NAHI dikhega.
+   Plan & Billing → Monthly → TID `TID123456789` + koi bhi screenshot → submit.
+   Admin → Payments → Verify → "Payment received — open shop". Ab product catalog mein dikhega, aur seller ke 🔔 mein "Your shop is now LIVE".
 8. seller@test.com se login → Incoming Orders → Packed → Shipped (courier + tracking zaroori) → Delivered.
 9. buyer se dobara login → woh product kholein → review likhein.
 

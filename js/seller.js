@@ -14,11 +14,47 @@ function requireSeller() {
     return null;
   }
   const shop = user.shopId ? getShop(user.shopId) : null;
-  if (user.sellerStatus !== "approved" || !shop || !isShopActive(shop)) {
+  // KYC approve + shop suspended nahi -> Studio khulta hai (payment se pehle bhi, taake seller products tayyar kar sake)
+  if (user.sellerStatus !== "approved" || !shop || (shop.status || "active") !== "active") {
     renderSellerStatus(user, shop);
     return null;
   }
   return user;
+}
+
+/* Har seller page ke upar subscription ka status */
+function renderSubscriptionBanner(seller) {
+  const container = document.querySelector("main.seller-page .container");
+  if (!container) return;
+  const shop = getShop(seller.shopId);
+  const info = subscriptionInfo(shop);
+  const pending = getPayments().some((p) => p.shopId === shop.id && p.status === "pending");
+  const until = info.paidUntil ? new Date(info.paidUntil).toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric" }) : "";
+  let cls = "", html = "";
+  if (pending) {
+    cls = "sub-banner-info";
+    html = `⏳ <strong>Payment proof received.</strong> Our team will verify it within 24 hours. You will get a notification and an email.`;
+  } else if (info.state === "unpaid") {
+    cls = "sub-banner-warn";
+    html = `🔒 <strong>Your shop is not live yet.</strong> Add your products now, then pay your plan (from Rs 2,500/month) to open your shop to buyers.
+      <a href="subscription.html" class="btn btn-primary btn-sm">Choose plan &amp; pay</a>`;
+  } else if (info.state === "expired") {
+    cls = "sub-banner-warn";
+    html = `⛔ <strong>Your plan expired on ${esc(until)}.</strong> Your shop is hidden from buyers. Renew to go live again.
+      <a href="subscription.html" class="btn btn-primary btn-sm">Renew now</a>`;
+  } else if (info.state === "grace") {
+    cls = "sub-banner-warn";
+    html = `⚠️ <strong>Your plan expired on ${esc(until)}.</strong> Your shop will be hidden in ${SUBSCRIPTION_GRACE_DAYS} days or less. Please renew.
+      <a href="subscription.html" class="btn btn-primary btn-sm">Renew now</a>`;
+  } else if (info.daysLeft <= 5) {
+    cls = "sub-banner-info";
+    html = `🔔 Your plan ends in <strong>${info.daysLeft} day(s)</strong> (${esc(until)}). Renew early so your shop stays live.
+      <a href="subscription.html" class="btn btn-outline btn-sm">Renew</a>`;
+  } else {
+    cls = "sub-banner-ok";
+    html = `✅ Shop is <strong>live</strong>. Plan active until ${esc(until)}.`;
+  }
+  container.insertAdjacentHTML("afterbegin", `<div class="sub-banner ${cls}" role="status">${html}</div>`);
 }
 
 function renderSellerStatus(user, shop) {
@@ -27,7 +63,8 @@ function renderSellerStatus(user, shop) {
   const p = user.sellerProfile || {};
   let icon = "⏳", title = "Your application is under review", body =
     `Thank you for registering <strong>${esc(p.shopName || "your shop")}</strong>. Our team is verifying your CNIC and bank details.
-     This usually takes 1-2 working days. You will be able to add products as soon as you are approved.`;
+     This usually takes 1-2 working days.<br><br><strong>What happens next:</strong> once approved, you can set up your shop and add products,
+     then pay your plan (from ${formatPKR(SELLER_PLANS[0].price)}/month) to go live. We will tell you by email and on this dashboard.`;
   if (user.sellerStatus === "rejected") {
     icon = "⚠️";
     title = "Your application was not approved";
@@ -55,7 +92,8 @@ function renderSellerNav(activePage) {
     { href: "shop-setup.html", label: "Shop Setup" },
     { href: "seller-products.html", label: "My Products" },
     { href: "product-form.html", label: "+ Add Product" },
-    { href: "seller-orders.html", label: "Incoming Orders" }
+    { href: "seller-orders.html", label: "Incoming Orders" },
+    { href: "subscription.html", label: "Plan & Billing" }
   ];
   navContainer.innerHTML = links
     .map((l) => `<a href="${l.href}" class="${l.href === activePage ? "active" : ""}">${esc(l.label)}</a>`)
@@ -79,6 +117,16 @@ function initDashboardPage(seller) {
   if (pendEl) pendEl.textContent = pending;
   const revEl = document.getElementById("statRevenue");
   if (revEl) revEl.textContent = formatPKR(revenue);
+
+  const notifEl = document.getElementById("dashNotifications");
+  if (notifEl) {
+    const list = getNotifications(seller.id).slice(0, 5);
+    notifEl.innerHTML = list.length ? `<ul class="order-items-list">${list.map((n) => `
+      <li><span><strong>${esc(n.title)}</strong><br><small class="muted">${esc(n.body)}</small></span>
+        <small class="muted">${esc(new Date(n.createdAt).toLocaleDateString("en-PK"))}</small></li>`).join("")}</ul>
+      <a href="notifications.html" style="font-weight:800;">See all notifications →</a>`
+      : `<p class="muted">No notifications yet.</p>`;
+  }
 
   const lowStockList = document.getElementById("lowStockList");
   if (!lowStockItems.length) {
@@ -454,6 +502,15 @@ function initSellerOrdersPage(seller) {
     if (newStatus === "Delivered" && order.paymentMethod === "cod") order.paymentStatus = "paid";
     all[idx] = order;
     saveOrders(all);
+    if (newStatus !== (order.history[order.history.length - 2] || {}).status) {
+      const msgs = {
+        Packed: "Your order has been packed by the maker.",
+        Shipped: `Your order is on the way with ${courier} (tracking ${trackingNo}).`,
+        Delivered: "Your order was delivered. We hope you love it! You can now leave a review.",
+        Cancelled: "The shop cancelled your order. If you paid anything, it will be returned."
+      };
+      if (msgs[newStatus]) notifyUser(order.userId, `Order ${order.id}: ${newStatus}`, msgs[newStatus], `tracking.html?id=${encodeURIComponent(order.id)}`, true);
+    }
     showToast(`Order updated to ${newStatus}.`);
     renderOrders();
   });
@@ -467,9 +524,165 @@ document.addEventListener("DOMContentLoaded", () => {
   if (!seller) return;
   const page = PATH_NOW.split("/").pop();
   renderSellerNav(page);
+  renderSubscriptionBanner(seller);
   if (page === "dashboard.html") initDashboardPage(seller);
   if (page === "shop-setup.html") initShopSetupPage(seller);
   if (page === "seller-products.html") initSellerProductsPage(seller);
   if (page === "product-form.html") initProductFormPage(seller);
   if (page === "seller-orders.html") initSellerOrdersPage(seller);
+  if (page === "subscription.html") initSubscriptionPage(seller);
 });
+
+/* ---------- Plan & Billing (subscription) ----------
+   Seller plan chunta hai, hamare account mein payment bhejta hai, phir Transaction ID + screenshot upload karta hai.
+   Admin verify karta hai -> shop live (paidUntil aage barhta hai) -> seller ko notification + email. */
+function initSubscriptionPage(seller) {
+  const root = document.getElementById("subscriptionRoot");
+  if (!root) return;
+  let proof = "";
+
+  function fmt(iso) { return iso ? new Date(iso).toLocaleDateString("en-PK", { day: "numeric", month: "short", year: "numeric" }) : "-"; }
+
+  function render() {
+    const shop = getShop(seller.shopId);
+    const info = subscriptionInfo(shop);
+    const mine = getPayments().filter((p) => p.shopId === shop.id).sort((a, b) => String(b.submittedAt).localeCompare(String(a.submittedAt)));
+    const pending = mine.find((p) => p.status === "pending");
+    const stateText = { unpaid: "Not live (no plan yet)", active: "Live", grace: "Expired (grace period)", expired: "Expired, hidden from buyers" }[info.state];
+
+    root.innerHTML = `
+      <div class="stitched-card sub-status">
+        <div><span class="stat-label">Shop status</span><strong class="sub-state sub-${esc(info.state)}">${esc(stateText)}</strong></div>
+        <div><span class="stat-label">Plan active until</span><strong>${esc(fmt(info.paidUntil))}</strong></div>
+        <div><span class="stat-label">Shop</span><strong>${esc(shop.name)}</strong></div>
+      </div>
+
+      ${pending ? `
+        <div class="stitched-card">
+          <h3>⏳ Payment under review</h3>
+          <p>We received your proof for the <strong>${esc((getPlan(pending.plan) || {}).name || pending.plan)}</strong> plan
+            (${formatPKR(pending.amount)}, TID <strong>${esc(pending.tid)}</strong>) on ${esc(fmt(pending.submittedAt))}.
+            You will get a notification and an email as soon as it is verified (usually within 24 hours).</p>
+        </div>` : `
+      <form id="payForm" class="stitched-card" novalidate>
+        <h3>1. Choose your plan</h3>
+        <div class="plan-grid" role="radiogroup" aria-label="Plans">
+          ${SELLER_PLANS.map((p, i) => `
+            <label class="plan-card">
+              <input type="radio" name="plan" value="${esc(p.id)}" ${i === 0 ? "checked" : ""}>
+              <span class="plan-name">${esc(p.name)}</span>
+              <span class="plan-price">${formatPKR(p.price)}</span>
+              <span class="plan-days">${p.days} days of selling</span>
+              ${p.note ? `<span class="plan-note">${esc(p.note)}</span>` : ""}
+            </label>`).join("")}
+        </div>
+        <ul class="plan-perks">
+          <li>✔ Unlimited products</li><li>✔ No commission on your sales</li><li>✔ Shop page + listing in search &amp; AI Gift Planner</li>
+        </ul>
+
+        <h3 style="margin-top:1.4rem;">2. Send the payment to any account</h3>
+        <div class="pay-accounts">
+          ${PLATFORM_PAYMENT_ACCOUNTS.map((a) => `
+            <div class="pay-account">
+              <strong>${esc(a.label)}</strong>
+              <span>Title: ${esc(a.title)}</span>
+              <span>Account: <code>${esc(a.account)}</code></span>
+              ${a.iban ? `<span>IBAN: <code>${esc(a.iban)}</code></span>` : ""}
+            </div>`).join("")}
+        </div>
+        <p class="muted" style="font-size:.9rem;">Please write your shop name <strong>"${esc(shop.name)}"</strong> in the payment note/reference if your app allows it.</p>
+
+        <h3 style="margin-top:1.4rem;">3. Upload payment proof</h3>
+        <div class="form-grid">
+          <div class="field"><label for="payMethod">Paid via</label>
+            <select class="select" id="payMethod">${PLATFORM_PAYMENT_ACCOUNTS.map((a) => `<option value="${esc(a.method)}">${esc(a.label)}</option>`).join("")}</select></div>
+          <div class="field"><label for="payTid">Transaction ID (TID)</label>
+            <input class="input" id="payTid" maxlength="30" placeholder="e.g. 012345678901" autocomplete="off"></div>
+          <div class="field"><label for="payFrom">Sender name / account number</label>
+            <input class="input" id="payFrom" maxlength="60" placeholder="e.g. Sana Malik, 0345xxxxxxx"></div>
+          <div class="field"><label for="payDate">Payment date</label>
+            <input class="input" type="date" id="payDate"></div>
+          <div class="field full-span"><label for="payProof">Screenshot of payment (JPG/PNG)</label>
+            <div class="upload-box"><input type="file" id="payProof" accept="image/jpeg,image/png,image/webp"><div id="payProofPreview"></div></div></div>
+        </div>
+        <p class="sub-total">Amount to pay: <strong id="payAmount"></strong></p>
+        <div id="payAlert"></div>
+        <button type="submit" class="btn btn-matcha">Submit payment proof</button>
+      </form>`}
+
+      <div class="stitched-card">
+        <h3>Payment history</h3>
+        ${mine.length ? `<div class="table-scroll"><table class="seller-table"><thead><tr><th>Submitted</th><th>Plan</th><th>Amount</th><th>TID</th><th>Status</th><th>Period</th></tr></thead><tbody>
+          ${mine.map((p) => `<tr><td>${esc(fmt(p.submittedAt))}</td><td>${esc((getPlan(p.plan) || {}).name || p.plan)}</td><td>${formatPKR(p.amount)}</td>
+            <td>${esc(p.tid)}</td><td><span class="badge ${p.status === "approved" ? "badge-stock" : p.status === "rejected" ? "badge-cancel" : "badge-gift"}">${esc(p.status)}</span>
+            ${p.reason ? `<br><small class="muted">${esc(p.reason)}</small>` : ""}</td>
+            <td>${p.periodTo ? `${esc(fmt(p.periodFrom))} – ${esc(fmt(p.periodTo))}` : "-"}</td></tr>`).join("")}
+          </tbody></table></div>` : `<p class="muted">No payments yet.</p>`}
+      </div>`;
+
+    const form = document.getElementById("payForm");
+    if (!form) return;
+    const today = new Date();
+    const dateInput = document.getElementById("payDate");
+    dateInput.max = today.toISOString().slice(0, 10);
+    dateInput.min = new Date(today.getTime() - 14 * DAY_MS).toISOString().slice(0, 10);
+    dateInput.value = dateInput.max;
+    const amountEl = document.getElementById("payAmount");
+    const updateAmount = () => {
+      const plan = getPlan(form.querySelector('input[name="plan"]:checked').value);
+      amountEl.textContent = `${formatPKR(plan.price)} for ${plan.days} days`;
+    };
+    form.querySelectorAll('input[name="plan"]').forEach((r) => r.addEventListener("change", updateAmount));
+    updateAmount();
+    document.getElementById("payTid").addEventListener("input", (e) => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); });
+
+    document.getElementById("payProof").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      const prev = document.getElementById("payProofPreview");
+      proof = ""; prev.innerHTML = "";
+      if (!f) return;
+      try {
+        proof = await compressImage(f, 1000, 0.72);
+        const img = document.createElement("img");
+        img.src = proof; img.alt = "Payment proof preview";
+        prev.appendChild(img);
+      } catch (ex) { e.target.value = ""; showToast(ex.message, "error"); }
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const plan = getPlan(form.querySelector('input[name="plan"]:checked').value);
+      const method = document.getElementById("payMethod").value;
+      const tid = document.getElementById("payTid").value.trim();
+      const from = cleanText(document.getElementById("payFrom").value, 60);
+      const date = dateInput.value;
+      const errors = [];
+      if (!plan) errors.push("Please choose a plan.");
+      if (!PLATFORM_PAYMENT_ACCOUNTS.some((a) => a.method === method)) errors.push("Please choose how you paid.");
+      if (!/^[A-Z0-9]{6,30}$/.test(tid)) errors.push("Transaction ID must be 6-30 letters/numbers (copy it from your SMS or app).");
+      if (getPayments().some((p) => p.tid === tid && p.status !== "rejected")) errors.push("This Transaction ID was already submitted.");
+      if (from.length < 3) errors.push("Please enter the sender name or account number.");
+      if (!date || date > dateInput.max || date < dateInput.min) errors.push("Payment date must be within the last 14 days.");
+      if (!proof) errors.push("Please upload a screenshot of the payment.");
+      if (getPayments().some((p) => p.shopId === seller.shopId && p.status === "pending")) errors.push("You already have a payment under review.");
+      if (errors.length) {
+        document.getElementById("payAlert").innerHTML = `<div class="alert alert-error">${errors.map(esc).join("<br>")}</div>`;
+        return;
+      }
+      const all = getPayments();
+      all.unshift({
+        id: "pay" + Date.now().toString(36) + randomHex(2), userId: seller.id, shopId: seller.shopId,
+        plan: plan.id, amount: plan.price, days: plan.days, method, tid, payerName: from, paidOn: date, proof,
+        status: "pending", submittedAt: new Date().toISOString()
+      });
+      if (!savePayments(all)) return;
+      notifyUser(seller.id, "Payment proof received",
+        `We received your ${plan.name} plan payment (${formatPKR(plan.price)}, TID ${tid}). We will verify it within 24 hours.`, "subscription.html", true);
+      showToast("Payment proof submitted. We'll verify it soon.");
+      proof = "";
+      renderNavbar();
+      render();
+    });
+  }
+  render();
+}

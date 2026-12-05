@@ -16,6 +16,9 @@
     "Standard Chartered", "United Bank (UBL)", "Easypaisa (Telenor Microfinance)", "JazzCash (Mobilink Microfinance)"];
 
   const $ = (id) => document.getElementById(id);
+  const strip = $("planStrip");
+  if (strip) strip.innerHTML = SELLER_PLANS.map((p) => `
+    <div class="plan-mini"><strong>${esc(p.name)}</strong><span>${formatPKR(p.price)}</span>${p.note ? `<em>${esc(p.note)}</em>` : `<em>${p.days} days</em>`}</div>`).join("");
   const steps = Array.from(form.querySelectorAll(".sr-step"));
   const stepLabels = Array.from(document.querySelectorAll("#srSteps li"));
   const images = { front: "", back: "" };

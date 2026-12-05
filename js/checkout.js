@@ -224,10 +224,14 @@
       return;
     }
 
-    // Phase 1: email simulate (Phase 2 mein backend se real email)
-    const logs = Store.get("emailLogs", []);
-    Store.set("emailLogs", [{ id: "mail-" + Date.now(), to: user.email, subject: `Order Confirmed (${created.map((o) => o.id).join(", ")})`,
-      orderIds: created.map((o) => o.id), total: created.reduce((s, o) => s + o.total, 0), sentAt: now }, ...(Array.isArray(logs) ? logs : [])].slice(0, 50));
+    // Buyer ko confirmation, har shop ke seller ko "new order" (dashboard + email; Phase 1 mein email simulate hoti hai)
+    notifyUser(user.id, "Order placed",
+      `Thank you! Your order ${created.map((o) => o.id).join(", ")} (total ${formatPKR(created.reduce((a, o) => a + o.total, 0))}, Cash on Delivery) has been placed.`,
+      "orders.html", true);
+    created.forEach((o) => {
+      const owner = getUsers().find((u) => u.role === "seller" && u.shopId === o.shopId);
+      if (owner) notifyUser(owner.id, `New order ${o.id}`, `${o.items.length} item(s), ${formatPKR(o.total)}, deliver to ${o.address.city}. Please pack it within your ready time.`, "seller-orders.html", true);
+    });
 
     saveCart([]);
     window.location.href = `order-confirmation.html?ids=${encodeURIComponent(created.map((o) => o.id).join(","))}`;

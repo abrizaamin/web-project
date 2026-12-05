@@ -53,17 +53,21 @@
       shops.push({
         id: shopId, ownerId: u.id, name: p.shopName || `${u.name}'s Shop`, city: CITIES.includes(p.shopCity) ? p.shopCity : CITIES[0],
         logo: "", banner: "", about: `Handmade ${categoryLabel(p.category || "").toLowerCase()} by ${p.shopName || u.name}.`,
-        deliveryCities: { [CITIES.includes(p.shopCity) ? p.shopCity : CITIES[0]]: 150 }, status: "active", createdAt: new Date().toISOString()
+        deliveryCities: { [CITIES.includes(p.shopCity) ? p.shopCity : CITIES[0]]: 150 }, status: "active", paidUntil: null, createdAt: new Date().toISOString()
       });
     }
     saveShops(shops);
     updateUser(userId, { sellerStatus: "approved", shopId, sellerProfile: { ...p, reviewedAt: new Date().toISOString(), reviewedBy: admin.email, rejectReason: "", suspendReason: "" } });
-    showToast(`${p.shopName || u.name} approved. Shop is live.`);
+    notifyUser(u.id, "Your seller account is approved 🎉",
+      `Congratulations! Your documents for "${p.shopName || u.name}" are verified. You can now log in, set up your shop and add products. Pay your plan (from ${formatPKR(SELLER_PLANS[0].price)}/month) in Plan & Billing to open your shop to buyers.`,
+      "subscription.html", true);
+    showToast(`${p.shopName || u.name} approved. Seller notified to pay the plan.`);
   }
   function rejectSeller(userId, reason) {
     const u = getUserById(userId);
     if (!u) return;
     updateUser(userId, { sellerStatus: "rejected", sellerProfile: { ...(u.sellerProfile || {}), rejectReason: reason, reviewedAt: new Date().toISOString(), reviewedBy: admin.email } });
+    notifyUser(u.id, "Seller application not approved", `We could not approve your application. Reason: ${reason}. You can contact ${SUPPORT_EMAIL} for help.`, "dashboard.html", true);
     showToast("Application rejected.");
   }
   function suspendSeller(userId, reason) {
@@ -73,6 +77,7 @@
     const s = shops.find((x) => x.id === u.shopId);
     if (s) { s.status = "suspended"; saveShops(shops); }
     updateUser(userId, { sellerStatus: "suspended", sellerProfile: { ...(u.sellerProfile || {}), suspendReason: reason } });
+    notifyUser(u.id, "Your shop has been suspended", `Your shop is hidden from buyers. Reason: ${reason}. Contact ${SUPPORT_EMAIL} to resolve this.`, "dashboard.html", true);
     showToast("Seller suspended. Their products are hidden.");
   }
   function reinstateSeller(userId) {
@@ -82,6 +87,7 @@
     const s = shops.find((x) => x.id === u.shopId);
     if (s) { s.status = "active"; saveShops(shops); }
     updateUser(userId, { sellerStatus: "approved", sellerProfile: { ...(u.sellerProfile || {}), suspendReason: "" } });
+    notifyUser(u.id, "Your shop is active again", "Your shop suspension has been lifted. If your plan is active, buyers can see your shop again.", "dashboard.html", true);
     showToast("Seller reinstated.");
   }
 
@@ -129,7 +135,7 @@
         <textarea class="textarea" id="reasonInput" maxlength="200" style="min-height:70px;"></textarea></div>
       <p class="field-error" id="reasonErr"></p>
       <div class="dialog-actions">
-        ${status === "pending" || status === "rejected" ? `<button type="button" class="btn btn-matcha" data-dlg="approve">Approve &amp; open shop</button>` : ""}
+        ${status === "pending" || status === "rejected" ? `<button type="button" class="btn btn-matcha" data-dlg="approve">Approve documents</button>` : ""}
         ${status === "pending" ? `<button type="button" class="btn btn-danger" data-dlg="reject">Reject</button>` : ""}
         ${status === "approved" ? `<button type="button" class="btn btn-danger" data-dlg="suspend">Suspend seller</button>` : ""}
         ${status === "suspended" ? `<button type="button" class="btn btn-matcha" data-dlg="reinstate">Reinstate</button>` : ""}
@@ -148,6 +154,116 @@
     }));
   }
 
+  /* ---------- shop stats (har shop ke orders) ---------- */
+  function shopStats() {
+    const orders = getOrders();
+    return getShops().map((s) => {
+      const mine = orders.filter((o) => o.shopId === s.id);
+      return {
+        shop: s,
+        total: mine.length,
+        active: mine.filter((o) => ["Placed", "Packed", "Shipped"].includes(o.status)).length,
+        delivered: mine.filter((o) => o.status === "Delivered").length,
+        cancelled: mine.filter((o) => o.status === "Cancelled").length,
+        sales: mine.filter((o) => o.status !== "Cancelled").reduce((a, o) => a + Number(o.total || 0), 0)
+      };
+    }).sort((a, b) => b.total - a.total || b.sales - a.sales);
+  }
+  function shopStatsTable(rows) {
+    return `<div class="table-scroll"><table class="admin-table"><thead><tr><th>Shop</th><th>Total orders</th><th>Active</th><th>Delivered</th><th>Cancelled</th><th>Sales</th><th></th></tr></thead>
+      <tbody>${rows.length ? rows.map((r) => `<tr><td><strong>${esc(r.shop.name)}</strong></td><td><strong>${r.total}</strong></td><td>${r.active}</td><td>${r.delivered}</td>
+        <td>${r.cancelled}</td><td>${formatPKR(r.sales)}</td>
+        <td><a class="btn btn-outline btn-xs" href="#orders?shop=${encodeURIComponent(r.shop.id)}">See orders</a></td></tr>`).join("")
+        : `<tr><td colspan="7" class="empty-row">No shops.</td></tr>`}</tbody></table></div>`;
+  }
+  const subLabel = (shop) => {
+    const i = subscriptionInfo(shop);
+    return { unpaid: pill("unpaid"), active: pill("paid"), grace: pill("grace"), expired: pill("expired") }[i.state]
+      + (i.paidUntil ? `<br><small>until ${esc(fmtDate(i.paidUntil))}</small>` : "");
+  };
+
+  /* ---------- payment actions ---------- */
+  function approvePayment(id) {
+    const all = getPayments();
+    const pay = all.find((p) => p.id === id);
+    if (!pay || pay.status !== "pending") return;
+    const shops = getShops();
+    const shop = shops.find((s) => s.id === pay.shopId);
+    if (!shop) { showToast("Shop not found.", "error"); return; }
+    const plan = getPlan(pay.plan) || { days: Number(pay.days) || 30, name: pay.plan };
+    // Agar plan abhi chal raha hai to naya period uske baad se shuru, warna aaj se
+    const cur = shop.paidUntil ? new Date(shop.paidUntil).getTime() : 0;
+    const from = Math.max(Date.now(), Number.isNaN(cur) ? 0 : cur);
+    const to = from + plan.days * DAY_MS;
+    shop.paidUntil = new Date(to).toISOString();
+    saveShops(shops);
+    Object.assign(pay, { status: "approved", reviewedAt: new Date().toISOString(), reviewedBy: admin.email,
+      periodFrom: new Date(from).toISOString(), periodTo: shop.paidUntil });
+    savePayments(all);
+    notifyUser(pay.userId, "Your shop is now LIVE 🎉",
+      `We verified your payment of ${formatPKR(pay.amount)} (TID ${pay.tid}). "${shop.name}" is open to buyers until ${fmtDate(shop.paidUntil)}. Happy selling!`,
+      "dashboard.html", true);
+    showToast(`Payment approved. ${shop.name} is live until ${fmtDate(shop.paidUntil)}.`);
+  }
+  function rejectPayment(id, reason) {
+    const all = getPayments();
+    const pay = all.find((p) => p.id === id);
+    if (!pay || pay.status !== "pending") return;
+    Object.assign(pay, { status: "rejected", reason, reviewedAt: new Date().toISOString(), reviewedBy: admin.email });
+    savePayments(all);
+    notifyUser(pay.userId, "Payment could not be verified",
+      `We could not verify your payment (TID ${pay.tid}). Reason: ${reason}. Please submit a correct proof in Plan & Billing.`, "subscription.html", true);
+    showToast("Payment rejected. Seller notified.");
+  }
+  function openPaymentDialog(id) {
+    const pay = getPayments().find((p) => p.id === id);
+    if (!pay) return;
+    const shop = getShop(pay.shopId) || {};
+    const u = getUserById(pay.userId) || {};
+    const acct = PLATFORM_PAYMENT_ACCOUNTS.find((a) => a.method === pay.method) || {};
+    const dupTid = getPayments().filter((p) => p.tid === pay.tid && p.id !== pay.id && p.status !== "rejected").length;
+    const proof = safeImg(pay.proof);
+    openDialog(`Payment: ${shop.name || "Shop"}`, `
+      <div class="hint-box">Open your ${esc(acct.label || "bank")} app/statement and confirm that <strong>${formatPKR(pay.amount)}</strong> with TID <strong>${esc(pay.tid)}</strong> was received. Approve only after you see the money.</div>
+      <ul class="check-list">
+        <li class="${dupTid ? "bad" : "ok"}">${dupTid ? "✘ This TID was used in another payment!" : "✔ TID not used before"}</li>
+        <li class="${proof ? "ok" : "bad"}">${proof ? "✔ Screenshot uploaded" : "✘ No screenshot"}</li>
+      </ul>
+      <table class="detail-table"><tbody>
+        <tr><th>Status</th><td>${pill(pay.status)}</td></tr>
+        <tr><th>Shop</th><td>${esc(shop.name)}</td></tr>
+        <tr><th>Seller</th><td>${esc(u.name)} (${esc(u.email)})</td></tr>
+        <tr><th>Plan</th><td>${esc((getPlan(pay.plan) || {}).name || pay.plan)} — ${Number(pay.days) || "-"} days</td></tr>
+        <tr><th>Amount</th><td>${formatPKR(pay.amount)}</td></tr>
+        <tr><th>Paid via</th><td>${esc(acct.label || pay.method)}</td></tr>
+        <tr><th>Transaction ID</th><td><code>${esc(pay.tid)}</code></td></tr>
+        <tr><th>Sender</th><td>${esc(pay.payerName)}</td></tr>
+        <tr><th>Paid on</th><td>${esc(fmtDate(pay.paidOn))}</td></tr>
+        <tr><th>Submitted</th><td>${esc(fmtDate(pay.submittedAt))}</td></tr>
+        <tr><th>Current plan ends</th><td>${esc(shop.paidUntil ? fmtDate(shop.paidUntil) : "Never paid")}</td></tr>
+        ${pay.reason ? `<tr><th>Reject reason</th><td>${esc(pay.reason)}</td></tr>` : ""}
+      </tbody></table>
+      ${proof ? `<div class="doc-grid" style="grid-template-columns:1fr;"><figure><img src="${esc(proof)}" alt="Payment screenshot" style="max-height:420px;"><figcaption>Payment screenshot</figcaption></figure></div>` : ""}
+      ${pay.status === "pending" ? `
+        <div class="field"><label for="payReason">Reason (required to reject)</label><textarea class="textarea" id="payReason" maxlength="200" style="min-height:60px;"></textarea></div>
+        <p class="field-error" id="payReasonErr"></p>
+        <div class="dialog-actions">
+          <button type="button" class="btn btn-matcha" id="payApprove">Payment received — open shop</button>
+          <button type="button" class="btn btn-danger" id="payReject">Reject</button>
+        </div>` : ""}`);
+    const a = document.getElementById("payApprove");
+    if (a) a.addEventListener("click", () => {
+      if (dupTid && !confirm("This TID was used before. Approve anyway?")) return;
+      approvePayment(id); closeDialog(); route();
+    });
+    const r = document.getElementById("payReject");
+    if (r) r.addEventListener("click", () => {
+      const reason = cleanText(document.getElementById("payReason").value, 200);
+      if (reason.length < 5) { document.getElementById("payReasonErr").textContent = "Please write a clear reason."; return; }
+      rejectPayment(id, reason); closeDialog(); route();
+    });
+  }
+
   /* ---------- views ---------- */
   const views = {};
 
@@ -157,12 +273,18 @@
     const gmv = live.reduce((s, o) => s + Number(o.total || 0), 0);
     const pending = sellers().filter((u) => u.sellerStatus === "pending");
     const low = getProducts().filter((p) => Number(p.stock) <= 3);
+    const payments = getPayments();
+    const income = payments.filter((p) => p.status === "approved").reduce((a, p) => a + Number(p.amount || 0), 0);
+    const pendPay = payments.filter((p) => p.status === "pending").length;
+    const expiring = getShops().filter((s) => { const i = subscriptionInfo(s); return (s.status || "active") === "active" && ((i.state === "active" && i.daysLeft <= 5) || i.state === "grace"); });
     main.innerHTML = `
       <h1>Overview</h1>
       <p class="muted">A quick look at how the marketplace is doing.</p>
       <div class="kpi-grid">
+        <div class="kpi"><span>Total orders (whole site)</span><strong>${orders.length}</strong></div>
         <div class="kpi"><span>Total sales (excl. cancelled)</span><strong>${formatPKR(gmv)}</strong></div>
-        <div class="kpi"><span>Orders</span><strong>${orders.length}</strong></div>
+        <div class="kpi kpi-money"><span>Our income (seller plans)</span><strong>${formatPKR(income)}</strong></div>
+        <div class="kpi ${pendPay ? "warn" : ""}"><span>Payments to verify</span><strong>${pendPay}</strong></div>
         <div class="kpi ${pending.length ? "warn" : ""}"><span>Pending sellers</span><strong>${pending.length}</strong></div>
         <div class="kpi"><span>Active shops</span><strong>${getVisibleShops().length}</strong></div>
         <div class="kpi"><span>Live products</span><strong>${getVisibleProducts().length}</strong></div>
@@ -174,6 +296,12 @@
         <h2 style="font-size:1.4rem;">Seller applications waiting</h2>
         ${pending.length ? `<ul>${pending.map((u) => `<li><button type="button" class="btn btn-outline btn-xs" data-open-seller="${esc(u.id)}">Review</button> ${esc((u.sellerProfile || {}).shopName)} — ${esc(u.name)} (${esc(fmtDate((u.sellerProfile || {}).submittedAt))})</li>`).join("")}</ul>` : `<p class="muted">No pending applications. 🎉</p>`}
       </div>
+      ${expiring.length ? `<div class="admin-card"><h2 style="font-size:1.4rem;">Plans ending soon</h2>
+        <ul>${expiring.map((s) => `<li><strong>${esc(s.name)}</strong> — ends ${esc(fmtDate(s.paidUntil))}${subscriptionInfo(s).state === "grace" ? " (in grace period)" : ""}</li>`).join("")}</ul></div>` : ""}
+      <div class="admin-card">
+        <h2 style="font-size:1.4rem;">Orders by shop</h2>
+        ${shopStatsTable(shopStats())}
+      </div>
       <div class="admin-card">
         <h2 style="font-size:1.4rem;">Latest orders</h2>
         ${ordersTable(orders.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 6))}
@@ -183,7 +311,7 @@
   views.sellers = () => {
     main.innerHTML = `
       <h1>Seller Applications</h1>
-      <p class="muted">Verify CNIC and bank details before a shop goes live.</p>
+      <p class="muted">Step 1: verify CNIC and bank details. Step 2 (Payments): the seller pays the plan, then the shop goes live.</p>
       <div class="admin-toolbar">
         <select class="select" id="sellerFilter" aria-label="Status filter">
           <option value="pending">Pending</option><option value="approved">Approved</option>
@@ -218,12 +346,14 @@
     main.innerHTML = `
       <h1>Shops</h1>
       <div class="admin-card table-scroll">
-        <table class="admin-table"><thead><tr><th>Shop</th><th>Owner</th><th>City</th><th>Products</th><th>Status</th><th></th></tr></thead>
+        <table class="admin-table"><thead><tr><th>Shop</th><th>Owner</th><th>City</th><th>Products</th><th>Orders</th><th>Plan</th><th>Status</th><th></th></tr></thead>
         <tbody>${shops.map((s) => {
           const o = ownerOf(s.id);
           const st = s.status || "active";
+          const stats = shopStats().find((x) => x.shop.id === s.id);
           return `<tr><td><strong>${esc(s.name)}</strong></td><td>${o ? `${esc(o.name)}<br><small>${esc(o.email)}</small>` : "<small>Demo shop</small>"}</td>
-            <td>${esc(s.city)}</td><td>${prods.filter((p) => p.shopId === s.id).length}</td><td>${pill(st)}</td>
+            <td>${esc(s.city)}</td><td>${prods.filter((p) => p.shopId === s.id).length}</td>
+            <td><a href="#orders?shop=${encodeURIComponent(s.id)}">${stats ? stats.total : 0}</a></td><td>${subLabel(s)}</td><td>${pill(st)}</td>
             <td class="row-actions">
               <a class="btn btn-outline" href="../html/shop.html?id=${encodeURIComponent(s.id)}" target="_blank" rel="noopener">View</a>
               ${st === "active" ? `<button type="button" class="btn btn-danger" data-shop-suspend="${esc(s.id)}">Suspend</button>` : `<button type="button" class="btn btn-matcha" data-shop-activate="${esc(s.id)}">Activate</button>`}
@@ -275,18 +405,34 @@
   views.orders = () => {
     main.innerHTML = `
       <h1>Orders</h1>
+      <p class="muted">All orders on the website. Pick a shop to see only its orders.</p>
+      <div class="kpi-grid" id="orderKpis"></div>
       <div class="admin-toolbar">
+        <select class="select" id="orderShop" aria-label="Shop"><option value="">All shops</option>${getShops().map((s) => `<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("")}</select>
         <select class="select" id="orderFilter" aria-label="Status"><option value="">All statuses</option>${[...ORDER_STATUSES, "Cancelled"].map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}</select>
         <input class="input" id="orderSearch" type="search" placeholder="Search order #" maxlength="40">
       </div>
-      <div class="admin-card" id="orderTable"></div>`;
+      <div class="admin-card" id="orderTable"></div>
+      <div class="admin-card"><h2 style="font-size:1.4rem;">Orders by shop</h2>${shopStatsTable(shopStats())}</div>`;
+    const preShop = new URLSearchParams((window.location.hash.split("?")[1] || "")).get("shop");
+    if (preShop && getShop(preShop)) document.getElementById("orderShop").value = preShop;
     const draw = () => {
+      const sh = document.getElementById("orderShop").value;
       const f = document.getElementById("orderFilter").value;
       const q = cleanText(document.getElementById("orderSearch").value, 40).toLowerCase();
-      const list = getOrders().filter((o) => (!f || o.status === f) && (!q || o.id.toLowerCase().includes(q)))
+      const scoped = getOrders().filter((o) => !sh || o.shopId === sh);
+      const list = scoped.filter((o) => (!f || o.status === f) && (!q || o.id.toLowerCase().includes(q)))
         .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      const cnt = (st) => scoped.filter((o) => o.status === st).length;
+      document.getElementById("orderKpis").innerHTML = `
+        <div class="kpi"><span>${sh ? "Orders of this shop" : "Total orders"}</span><strong>${scoped.length}</strong></div>
+        <div class="kpi"><span>Active</span><strong>${cnt("Placed") + cnt("Packed") + cnt("Shipped")}</strong></div>
+        <div class="kpi"><span>Delivered</span><strong>${cnt("Delivered")}</strong></div>
+        <div class="kpi"><span>Cancelled</span><strong>${cnt("Cancelled")}</strong></div>
+        <div class="kpi"><span>Sales</span><strong>${formatPKR(scoped.filter((o) => o.status !== "Cancelled").reduce((a, o) => a + Number(o.total || 0), 0))}</strong></div>`;
       document.getElementById("orderTable").innerHTML = ordersTable(list);
     };
+    document.getElementById("orderShop").addEventListener("change", draw);
     document.getElementById("orderFilter").addEventListener("change", draw);
     document.getElementById("orderSearch").addEventListener("input", draw);
     draw();
@@ -351,6 +497,43 @@
       </div>`;
   };
 
+  views.payments = () => {
+    main.innerHTML = `
+      <h1>Seller Payments</h1>
+      <p class="muted">Seller plan payments (${SELLER_PLANS.map((p) => `${esc(p.name)} ${formatPKR(p.price)}`).join(" · ")}). A shop goes live only after you approve its payment.</p>
+      <div class="admin-toolbar">
+        <select class="select" id="payFilter" aria-label="Status"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="">All</option></select>
+      </div>
+      <div class="admin-card table-scroll" id="payTable"></div>`;
+    const draw = () => {
+      const f = document.getElementById("payFilter").value;
+      const list = getPayments().filter((p) => !f || p.status === f);
+      document.getElementById("payTable").innerHTML = `
+        <table class="admin-table"><thead><tr><th>Submitted</th><th>Shop</th><th>Plan</th><th>Amount</th><th>Method</th><th>TID</th><th>Status</th><th></th></tr></thead>
+        <tbody>${list.length ? list.map((p) => `<tr><td>${esc(fmtDate(p.submittedAt))}</td><td><strong>${esc((getShop(p.shopId) || {}).name || "-")}</strong></td>
+          <td>${esc((getPlan(p.plan) || {}).name || p.plan)}</td><td>${formatPKR(p.amount)}</td>
+          <td>${esc((PLATFORM_PAYMENT_ACCOUNTS.find((a) => a.method === p.method) || {}).label || p.method)}</td><td><code>${esc(p.tid)}</code></td>
+          <td>${pill(p.status)}</td><td><button type="button" class="btn btn-ai btn-xs" data-pay-view="${esc(p.id)}">${p.status === "pending" ? "Verify" : "View"}</button></td></tr>`).join("")
+          : `<tr><td colspan="8" class="empty-row">No payments in this list.</td></tr>`}</tbody></table>`;
+    };
+    document.getElementById("payFilter").addEventListener("change", draw);
+    draw();
+  };
+
+  views.emails = () => {
+    const logs = Store.get("emailLogs", []);
+    const list = Array.isArray(logs) ? logs : [];
+    main.innerHTML = `
+      <h1>Email outbox</h1>
+      <div class="hint-box">Phase 1 has no email server, so emails are <strong>simulated</strong> and listed here. Users also see the same message in their 🔔 Notifications.
+        In Phase 2 the backend (or a service like EmailJS / SendGrid) will really send them.</div>
+      <div class="admin-card table-scroll">
+        <table class="admin-table"><thead><tr><th>Sent</th><th>To</th><th>Subject</th><th>Message</th></tr></thead>
+        <tbody>${list.length ? list.map((m) => `<tr><td>${esc(new Date(m.sentAt).toLocaleString("en-PK"))}</td><td>${esc(m.to)}</td><td><strong>${esc(m.subject)}</strong></td>
+          <td style="max-width:420px;white-space:pre-line;">${esc(m.body || "")}</td></tr>`).join("") : `<tr><td colspan="4" class="empty-row">No emails yet.</td></tr>`}</tbody></table>
+      </div>`;
+  };
+
   views.settings = (forced) => {
     main.innerHTML = `
       <h1>${forced ? "Set a new admin password" : "Settings"}</h1>
@@ -407,6 +590,7 @@
     const d = t.dataset;
     if (d.openSeller) openSellerDialog(d.openSeller);
     if (d.orderView) openOrderDialog(d.orderView);
+    if (d.payView) openPaymentDialog(d.payView);
     if (d.shopSuspend || d.shopActivate) {
       const id = d.shopSuspend || d.shopActivate;
       const owner = ownerOf(id);
@@ -453,13 +637,15 @@
   function route() {
     const pend = sellers().filter((u) => u.sellerStatus === "pending").length;
     document.getElementById("pendingBadge").textContent = pend ? String(pend) : "";
+    const pendPay = getPayments().filter((p) => p.status === "pending").length;
+    document.getElementById("paymentBadge").textContent = pendPay ? String(pendPay) : "";
     const me = getAdmins().find((x) => x.id === admin.id);
     if (me && me.mustChangePassword) {
       document.getElementById("adminNav").querySelectorAll("a").forEach((a) => a.classList.remove("active"));
       views.settings(true);
       return;
     }
-    const view = (window.location.hash || "#overview").slice(1);
+    const view = (window.location.hash || "#overview").slice(1).split("?")[0];
     const fn = views[view] || views.overview;
     document.querySelectorAll("#adminNav a").forEach((a) => a.classList.toggle("active", a.getAttribute("data-view") === (views[view] ? view : "overview")));
     fn();

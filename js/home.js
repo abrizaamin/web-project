@@ -66,17 +66,17 @@
     });
   }
 
-  /* ---------- Categories + subcategories ---------- */
+  /* ---------- Categories: 6 saaf cards (subcategories ab ☰ menu mein hain) ---------- */
   const chips = $("homeCategoryChips");
   if (chips) {
-    chips.innerHTML = CATEGORIES.map((c) =>
-      `<a href="html/featured-products.html?category=${encodeURIComponent(c)}" class="p2-category-chip">${esc(categoryEmoji(c))} ${esc(categoryLabel(c))}</a>`).join("");
-    const subRow = document.createElement("div");
-    subRow.className = "home-subchips-row";
-    subRow.setAttribute("aria-label", "Popular subcategories");
-    subRow.innerHTML = CATEGORIES.flatMap((c) => CatalogDemo.getSubcategoriesForCategory(c).map((s) =>
-      `<a class="p2-home-subchip" href="html/featured-products.html?category=${encodeURIComponent(c)}&sub=${encodeURIComponent(s.id)}"><span>${esc(s.emoji)}</span><span>${esc(s.name)}</span></a>`)).join("");
-    chips.insertAdjacentElement("afterend", subRow);
+    const prods = getVisibleProducts();
+    chips.innerHTML = CATEGORIES.map((c) => {
+      const n = prods.filter((p) => p.category === c).length;
+      return `<a href="html/featured-products.html?category=${encodeURIComponent(c)}" class="cat-card">
+        <span class="cat-emoji" aria-hidden="true">${esc(categoryEmoji(c))}</span>
+        <span class="cat-name">${esc(categoryLabel(c))}</span>
+        <span class="cat-count">${n} item${n === 1 ? "" : "s"}</span></a>`;
+    }).join("");
   }
 
   /* ---------- Best sellers ---------- */

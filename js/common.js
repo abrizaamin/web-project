@@ -51,42 +51,132 @@ function renderNavbar() {
   const user = getCurrentUser();
   const count = cartCount();
   const wishCount = getWishlist().length;
+  const unread = user ? unreadNotificationCount(user.id) : 0;
   const first = user ? esc(String(user.name || "Account").split(" ")[0]) : "";
+  const isBuyerOrGuest = !user || user.role === "buyer";
 
   let accountLinks;
   if (!user) {
     accountLinks = `<a href="${PAGES}login.html">Login</a><a href="${PAGES}signup.html">Sign up</a>`;
   } else if (user.role === "seller") {
-    accountLinks = `<a href="${PAGES}dashboard.html">Seller Studio</a><a href="#" id="logoutLink">Logout (${first})</a>`;
+    accountLinks = `<a href="${PAGES}dashboard.html">Seller Studio</a><a href="#" data-logout>Logout (${first})</a>`;
   } else {
-    accountLinks = `<a href="${PAGES}orders.html">My Orders</a><a href="${PAGES}profile.html">${first}</a><a href="#" id="logoutLink">Logout</a>`;
+    accountLinks = `<a href="${PAGES}orders.html">My Orders</a><a href="${PAGES}profile.html">${first}</a><a href="#" data-logout>Logout</a>`;
   }
 
-  const isBuyerOrGuest = !user || user.role === "buyer";
   el.innerHTML = `
     <nav class="navbar">
-      <a href="${ROOT}index.html" class="logo">
-        <img class="logo-img" src="${esc(LOGO_SRC)}" alt="" data-fallback="">
-        <span class="logo-text">${esc(SITE.name)}<small>${esc(SITE.tagline)}</small></span>
-      </a>
-      <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="navLinks">&#9776;</button>
+      <div class="nav-left">
+        <button class="drawer-btn" type="button" id="drawerOpen" aria-label="Open categories menu" aria-controls="siteDrawer" aria-expanded="false">
+          <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span><span class="drawer-btn-label">Categories</span>
+        </button>
+        <a href="${ROOT}index.html" class="logo">
+          <img class="logo-img" src="${esc(LOGO_SRC)}" alt="" data-fallback="">
+          <span class="logo-text">${esc(SITE.name)}<small>${esc(SITE.tagline)}</small></span>
+        </a>
+      </div>
       <div class="nav-links" id="navLinks">
         <a href="${PAGES}featured-products.html">Shop</a>
         <a href="${PAGES}featured-shops.html">Makers</a>
         <a href="${PAGES}gift-planner.html" class="nav-ai">Gift Planner</a>
-        ${isBuyerOrGuest ? `<a href="${PAGES}wishlist.html" aria-label="Wishlist, ${wishCount} items">♡ ${wishCount}</a>
-        <a href="${PAGES}cart.html" class="nav-cart" aria-label="Cart, ${count} items">Cart (${count})</a>` : ""}
+        ${isBuyerOrGuest ? `<a href="${PAGES}wishlist.html" aria-label="Wishlist, ${wishCount} items">♡ ${wishCount}</a>` : ""}
+        ${user ? `<a href="${PAGES}notifications.html" class="nav-bell" aria-label="Notifications, ${unread} unread">🔔${unread ? `<span class="nav-dot">${unread > 9 ? "9+" : unread}</span>` : ""}</a>` : ""}
+        ${isBuyerOrGuest ? `<a href="${PAGES}cart.html" class="nav-cart" aria-label="Cart, ${count} items">Cart (${count})</a>` : ""}
         ${accountLinks}
+      </div>
+      <div class="nav-mobile-icons">
+        ${user ? `<a href="${PAGES}notifications.html" class="nav-bell" aria-label="Notifications, ${unread} unread">🔔${unread ? `<span class="nav-dot">${unread > 9 ? "9+" : unread}</span>` : ""}</a>` : ""}
+        ${isBuyerOrGuest ? `<a href="${PAGES}cart.html" class="nav-cart-mini" aria-label="Cart, ${count} items">🛍️<span class="nav-dot">${count}</span></a>` : ""}
       </div>
     </nav>`;
 
-  const toggle = el.querySelector(".nav-toggle");
-  toggle.addEventListener("click", () => {
-    const open = document.getElementById("navLinks").classList.toggle("open");
-    toggle.setAttribute("aria-expanded", String(open));
+  renderDrawer(user, accountLinks, isBuyerOrGuest, wishCount, count);
+  document.querySelectorAll("[data-logout]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); logout(); }));
+}
+
+/* ---------- Side drawer (☰): categories + links ---------- */
+function renderDrawer(user, accountLinks, isBuyerOrGuest, wishCount, count) {
+  let drawer = document.getElementById("siteDrawer");
+  if (!drawer) {
+    drawer = document.createElement("div");
+    drawer.id = "siteDrawer";
+    drawer.className = "site-drawer";
+    drawer.setAttribute("aria-hidden", "true");
+    document.body.appendChild(drawer);
+  }
+  const products = getVisibleProducts();
+  const catHtml = CATEGORIES.map((c) => {
+    const n = products.filter((p) => p.category === c).length;
+    const subs = typeof CatalogDemo !== "undefined" ? CatalogDemo.getSubcategoriesForCategory(c) : [];
+    const base = `${PAGES}featured-products.html?category=${encodeURIComponent(c)}`;
+    if (!subs.length) return `<li><a class="drawer-cat" href="${base}"><span>${esc(categoryEmoji(c))} ${esc(categoryLabel(c))}</span><small>${n}</small></a></li>`;
+    return `<li><details>
+      <summary class="drawer-cat"><span>${esc(categoryEmoji(c))} ${esc(categoryLabel(c))}</span><small>${n}</small></summary>
+      <ul class="drawer-subs">
+        <li><a href="${base}">All ${esc(categoryLabel(c))}</a></li>
+        ${subs.map((s) => `<li><a href="${base}&sub=${encodeURIComponent(s.id)}">${esc(s.emoji)} ${esc(s.name)}</a></li>`).join("")}
+      </ul></details></li>`;
+  }).join("");
+
+  drawer.innerHTML = `
+    <div class="drawer-overlay" data-drawer-close></div>
+    <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Site menu">
+      <div class="drawer-head">
+        <a href="${ROOT}index.html" class="drawer-brand"><img src="${esc(LOGO_SRC)}" alt="" data-fallback=""> ${esc(SITE.name)}</a>
+        <button type="button" class="drawer-close" data-drawer-close aria-label="Close menu">×</button>
+      </div>
+      <div class="drawer-scroll">
+        ${user ? `<p class="drawer-hello">Hi, ${esc(String(user.name).split(" ")[0])} 👋</p>` : ""}
+        <h3 class="drawer-title">Shop by category</h3>
+        <ul class="drawer-list">${catHtml}</ul>
+        <h3 class="drawer-title">Discover</h3>
+        <ul class="drawer-list drawer-links">
+          <li><a href="${PAGES}featured-products.html">🛍️ All products</a></li>
+          <li><a href="${PAGES}featured-products.html?sort=best-selling">🔥 Best sellers</a></li>
+          <li><a href="${PAGES}featured-products.html?sort=newest">✨ New arrivals</a></li>
+          <li><a href="${PAGES}featured-products.html?sort=top-rated">⭐ Top rated</a></li>
+          <li><a href="${PAGES}featured-shops.html">🏪 All makers</a></li>
+          <li><a href="${PAGES}gift-planner.html">🎁 AI Gift Planner</a></li>
+        </ul>
+        <h3 class="drawer-title">Your account</h3>
+        <ul class="drawer-list drawer-links">
+          ${isBuyerOrGuest ? `<li><a href="${PAGES}cart.html">🧺 Cart (${count})</a></li><li><a href="${PAGES}wishlist.html">♡ Wishlist (${wishCount})</a></li>` : ""}
+          ${user ? `<li><a href="${PAGES}notifications.html">🔔 Notifications</a></li>` : ""}
+          ${accountLinks.replace(/<a /g, "<li><a ").replace(/<\/a>/g, "</a></li>")}
+        </ul>
+        ${!user || user.role === "buyer" ? `<a class="drawer-sell" href="${PAGES}seller-register.html">Sell on ${esc(SITE.name)} →</a>` : ""}
+      </div>
+    </aside>`;
+
+  const openBtn = document.getElementById("drawerOpen");
+  const open = () => {
+    drawer.classList.add("is-open");
+    drawer.setAttribute("aria-hidden", "false");
+    openBtn.setAttribute("aria-expanded", "true");
+    document.body.classList.add("no-scroll");
+    const first = drawer.querySelector(".drawer-close");
+    if (first) first.focus();
+  };
+  const close = () => {
+    if (!drawer.classList.contains("is-open")) return;
+    drawer.classList.remove("is-open");
+    drawer.setAttribute("aria-hidden", "true");
+    openBtn.setAttribute("aria-expanded", "false");
+    document.body.classList.remove("no-scroll");
+    openBtn.focus();
+  };
+  openBtn.addEventListener("click", open);
+  drawer.querySelectorAll("[data-drawer-close]").forEach((b) => b.addEventListener("click", close));
+  drawer.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") close();
+    if (e.key === "Tab") { // focus drawer ke andar rakho
+      const f = drawer.querySelectorAll("a, button, summary");
+      const firstEl = f[0], lastEl = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+    }
   });
-  const out = document.getElementById("logoutLink");
-  if (out) out.addEventListener("click", (e) => { e.preventDefault(); logout(); });
+  drawer.querySelectorAll("[data-logout]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); logout(); }));
 }
 
 /* ---------- Back button ---------- */
@@ -130,6 +220,7 @@ function renderFooter() {
         <div>
           <h4>Sell with us</h4>
           <a href="${PAGES}seller-register.html">Become a seller</a>
+          <a href="${PAGES}seller-register.html#plans">Seller plans &amp; fees</a>
           <a href="${PAGES}login.html">Seller login</a>
         </div>
       </div>
