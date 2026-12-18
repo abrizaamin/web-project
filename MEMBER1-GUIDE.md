@@ -9,7 +9,7 @@
 
 ```
 web-project/
-├── legacy/                ← aap ki purani website (sab files yahan move ho gayi hain, kuch delete nahi hua)
+├── old/                ← aap ki purani website (sab files yahan move ho gayi hain, kuch delete nahi hua)
 ├── server/                ← BACKEND (Express + MongoDB)
 │   ├── src/
 │   │   ├── config/        env.js (.env check), db.js (MongoDB connect)
@@ -51,7 +51,7 @@ web-project/
 
 Kahan se kya port hua (PDF ki list):
 
-| Purani file (legacy/) | Nayi jagah |
+| Purani file (old/) | Nayi jagah |
 |---|---|
 | js/auth.js | server/src/auth/auth.routes.js + client/src/features/auth/* |
 | js/profile.js | server/src/users/users.routes.js + client/src/features/profile/ProfilePage.jsx |
@@ -121,17 +121,17 @@ Ab nayi branch (PDF rule: har feature ki alag branch):
 git checkout -b member1/backend-auth
 ```
 
-### 3a) Purani website ko `legacy/` mein move karo (git mv se — history safe rehti hai)
+### 3a) Purani website ko `old/` mein move karo (git mv se — history safe rehti hai)
 
 ```powershell
 mkdir legacy
-git mv index.html legacy/
-git mv Readme.md legacy/
-git mv admin legacy/
-git mv css legacy/
-git mv html legacy/
-git mv images legacy/
-git mv js legacy/
+git mv index.html old/
+git mv Readme.md old/
+git mv admin old/
+git mv css old/
+git mv html old/
+git mv images old/
+git mv js old/
 ```
 
 ✅ Check: `dir` likho → ab root mein sirf `legacy` folder (aur `.git`) ho.
@@ -284,7 +284,7 @@ git status
 
 ```powershell
 git add .
-git commit -m "Member 1: MERN structure (legacy/client/server), auth, profile, notifications, subscriptions, admin shell"
+git commit -m "Member 1: MERN structure (old/client/server), auth, profile, notifications, subscriptions, admin shell"
 git push -u origin member1/backend-auth
 ```
 
@@ -442,7 +442,7 @@ Kyun rewrite? Browser sirf Vercel ka domain dekhta hai, `/api` Vercel aage Rende
 - [x] Login, signup, profile, notification bell & page, toast/loading/error
 - [x] Admin shell: admin login, layout, route guard
 - [x] Admin pages: Overview, Buyers, Payments, Email outbox, Settings (+ Sellers CNIC verify)
-- [ ] Home page ka asli design (legacy/index.html) — team decide kare kis ke paas hai (abhi temporary home)
+- [ ] Home page ka asli design (old/index.html) — team decide kare kis ke paas hai (abhi temporary home)
 - [ ] Animations (motion.js) — PDF: sab se aakhir mein
 
 **Plan (20 Dec tak):**

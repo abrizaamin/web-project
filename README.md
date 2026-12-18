@@ -2,7 +2,7 @@
 
 ```
 web-project/
-├── legacy/   purani HTML/CSS/JS website (reference ke liye - DELETE NA KARO)
+├── old/   purani HTML/CSS/JS website (reference ke liye - DELETE NA KARO)
 ├── server/   Express + MongoDB API   ->  cd server && npm install && npm run dev   (port 5000)
 └── client/   React + Vite frontend   ->  cd client && npm install && npm run dev   (port 5173)
 ```
