@@ -1,0 +1,219 @@
+/* checkout.css - sirf "pg-checkout" wrapper ke andar lagti hai (React mein page-scoped). :where() specificity nahi barhata. */
+:where(.pg-checkout) .checkout-page {
+  padding-top: 1.5rem;
+  padding-bottom: 3rem;
+}
+:where(.pg-checkout) .checkout-header {
+  margin-bottom: 1.5rem;
+}
+:where(.pg-checkout) .checkout-layout {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 1.5rem;
+  align-items: start;
+}
+:where(.pg-checkout) .checkout-main, :where(.pg-checkout) .checkout-side {
+  display: grid;
+  gap: 1.25rem;
+}
+:where(.pg-checkout) .checkout-side {
+  position: sticky;
+  top: 1rem;
+}
+:where(.pg-checkout) .checkout-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  box-shadow: var(--shadow-soft);
+}
+:where(.pg-checkout) .checkout-card h2 {
+  font-size: 1.35rem;
+  margin-bottom: 1rem;
+}
+:where(.pg-checkout) .saved-lookup-box {
+  background: var(--cream);
+  border: 1px solid var(--latte);
+  border-radius: var(--radius-md);
+  padding: 1rem;
+}
+:where(.pg-checkout) .lookup-title {
+  display: block;
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: var(--maroon);
+  margin-bottom: 0.45rem;
+}
+:where(.pg-checkout) .lookup-status {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+:where(.pg-checkout) .lookup-status:empty {
+  display: none;
+}
+:where(.pg-checkout) .lookup-status.error {
+  color: #a3302b;
+}
+:where(.pg-checkout) .lookup-status.success {
+  color: var(--matcha-deep);
+}
+:where(.pg-checkout) .active-delivery-block {
+  margin-top: 1rem;
+  padding: 1rem 1.15rem;
+  background: var(--matcha-soft);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+:where(.pg-checkout) .active-delivery-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.35rem;
+}
+:where(.pg-checkout) .active-delivery-head strong {
+  color: var(--maroon);
+  font-size: 1.05rem;
+}
+:where(.pg-checkout) .active-delivery-block p {
+  margin: 0.15rem 0;
+  font-size: 0.95rem;
+}
+:where(.pg-checkout) .new-addr-toggle-row {
+  margin-top: 1.15rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--line);
+}
+:where(.pg-checkout) .new-address-box {
+  margin-top: 1rem;
+}
+:where(.pg-checkout) .address-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+:where(.pg-checkout) .address-grid.align-end {
+  align-items: end;
+}
+:where(.pg-checkout) .checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--cocoa);
+  cursor: pointer;
+}
+:where(.pg-checkout) .checkbox-row input {
+  accent-color: var(--matcha-deep);
+}
+:where(.pg-checkout) .payment-options {
+  display: grid;
+  gap: 0.7rem;
+}
+:where(.pg-checkout) .payment-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.85rem 1rem;
+  border: 2px solid var(--latte);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+:where(.pg-checkout) .payment-option:has(input:checked) {
+  border-color: var(--matcha-deep);
+  background: var(--matcha-soft);
+}
+:where(.pg-checkout) .payment-option input[type="radio"] {
+  margin-top: 0.25rem;
+  accent-color: var(--matcha-deep);
+}
+:where(.pg-checkout) .payment-option div {
+  display: grid;
+  gap: 0.1rem;
+}
+:where(.pg-checkout) .payment-info-box {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  background: var(--cream);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+}
+:where(.pg-checkout) .place-order-btn {
+  width: 100%;
+  font-size: 1.1rem;
+  padding: 1rem;
+}
+:where(.pg-checkout) .checkout-summary {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  box-shadow: var(--shadow-soft);
+}
+:where(.pg-checkout) .gift-card .textarea {
+  min-height: 90px;
+}
+:where(.pg-checkout) .summary-shop-block {
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line);
+}
+:where(.pg-checkout) .summary-shop-block:last-of-type {
+  border-bottom: none;
+}
+:where(.pg-checkout) .summary-shop-title {
+  font-weight: 800;
+  color: var(--maroon);
+  margin-bottom: 0.4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+:where(.pg-checkout) .summary-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  margin-bottom: 0.3rem;
+}
+:where(.pg-checkout) .summary-line.delivery {
+  color: var(--cocoa-soft);
+  font-weight: 700;
+  margin-top: 0.4rem;
+}
+:where(.pg-checkout) .summary-totals {
+  margin-top: 0.85rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+:where(.pg-checkout) .summary-total-row {
+  display: flex;
+  justify-content: space-between;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+:where(.pg-checkout) .summary-total-row.grand {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  color: var(--maroon);
+  margin-top: 0.6rem;
+}
+@media (max-width: 840px) {
+:where(.pg-checkout) .checkout-layout {
+    grid-template-columns: 1fr;
+  }
+:where(.pg-checkout) .checkout-side {
+    position: static;
+  }
+
+
+}
+@media (max-width: 600px) {
+:where(.pg-checkout) .address-grid {
+    grid-template-columns: 1fr;
+  }
+
+
+}

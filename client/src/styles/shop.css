@@ -1,0 +1,212 @@
+/* shop.css - sirf "pg-shop" wrapper ke andar lagti hai (React mein page-scoped). :where() specificity nahi barhata. */
+:where(.pg-shop) .shop-shell {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.75rem 1.25rem 3.5rem;
+}
+:where(.pg-shop) .shop-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 1.75rem;
+  margin-bottom: 2.25rem;
+  background: linear-gradient(135deg, #fff 0%, rgba(255, 228, 236, 0.45) 55%, rgba(226, 240, 217, 0.45) 100%);
+}
+:where(.pg-shop) .shop-avatar-wrap {
+  width: 84px;
+  height: 84px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #fff;
+  font-size: 2.2rem;
+  flex-shrink: 0;
+}
+:where(.pg-shop) .shop-avatar-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+:where(.pg-shop) .shop-kicker {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--rose);
+  margin-bottom: 0.2rem;
+}
+:where(.pg-shop) .shop-hero-body h1 {
+  margin: 0 0 0.25rem;
+  color: var(--maroon);
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+}
+:where(.pg-shop) .shop-city-tag {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--matcha-deep);
+  margin-bottom: 0.55rem;
+}
+:where(.pg-shop) .shop-bio {
+  margin: 0 0 0.75rem;
+  color: var(--maroon);
+  line-height: 1.55;
+  max-width: 640px;
+}
+:where(.pg-shop) .shop-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+:where(.pg-shop) .shop-social-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.32rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background-color: #fff;
+  color: var(--maroon);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+:where(.pg-shop) .shop-category-section {
+  margin-bottom: 2.5rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 1.4rem;
+  background-color: #fff;
+}
+:where(.pg-shop) .shop-cat-header h2 {
+  margin: 0 0 0.75rem;
+  color: var(--maroon);
+}
+:where(.pg-shop) .shop-subchips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+:where(.pg-shop) .shop-subchip {
+  padding: 0.38rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background-color: rgba(255, 228, 236, 0.3);
+  color: var(--maroon);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+:where(.pg-shop) .shop-subchip.is-active {
+  background-color: var(--rose);
+  border-style: solid;
+  color: #fff;
+}
+:where(.pg-shop) .shop-subcat-block {
+  margin-bottom: 1.35rem;
+}
+:where(.pg-shop) .shop-subcat-block:last-child {
+  margin-bottom: 0;
+}
+:where(.pg-shop) .shop-subcat-heading {
+  margin: 0 0 0.75rem;
+  font-size: 1.05rem;
+  color: var(--maroon);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.35rem;
+}
+:where(.pg-shop) .shop-products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.1rem;
+}
+:where(.pg-shop) .product-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0.85rem;
+  background-color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+:where(.pg-shop) .shop-prod-link {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+:where(.pg-shop) .shop-prod-thumb {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(255, 228, 236, 0.25);
+  font-size: 2.3rem;
+}
+:where(.pg-shop) .shop-prod-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+:where(.pg-shop) .shop-prod-link h3 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--maroon);
+}
+:where(.pg-shop) .shop-prod-sub {
+  font-size: 0.8rem;
+  color: var(--maroon);
+  opacity: 0.82;
+}
+:where(.pg-shop) .shop-prod-price {
+  font-weight: 800;
+  color: var(--matcha-deep);
+}
+:where(.pg-shop) .shop-view-btn {
+  display: block;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 10px;
+  padding: 0.55rem 0.85rem;
+}
+:where(.pg-shop) .shop-empty-box {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 2rem 1.25rem;
+  text-align: center;
+  background-color: #fff;
+  color: var(--maroon);
+}
+@media (max-width: 900px) {
+:where(.pg-shop) .shop-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+
+}
+@media (max-width: 600px) {
+:where(.pg-shop) .shop-hero-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.25rem;
+  }
+:where(.pg-shop) .shop-products-grid {
+    grid-template-columns: 1fr;
+  }
+
+
+}

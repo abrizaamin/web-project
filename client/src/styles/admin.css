@@ -1,0 +1,91 @@
+/* admin.css - sirf "pg-admin" wrapper ke andar lagti hai (React mein page-scoped). :where() specificity nahi barhata. */
+:where(.admin-auth) {
+  min-height: 100vh; display: grid; place-items: center; padding: 1rem;
+  background: linear-gradient(135deg, var(--maroon), var(--cocoa));
+}
+:where(.pg-admin) .admin-login-card {
+  width: min(420px, 100%); background: var(--cream); border-radius: var(--radius-lg);
+  padding: 2rem 1.75rem; box-shadow: 0 20px 50px rgba(0, 0, 0, .25); text-align: center;
+}
+:where(.pg-admin) .admin-login-card form { text-align: left; margin-top: 1rem; }
+:where(.pg-admin) .admin-login-card h1 { font-size: 2rem; margin: .4rem 0 .2rem; }
+:where(.pg-admin) .admin-login-logo { height: 64px; margin: 0 auto; }
+:where(.pg-admin) .admin-back { display: inline-block; margin-top: 1rem; font-weight: 700; }
+:where(.pg-admin) .admin-body { background: #f6efe8; }
+:where(.pg-admin) .admin-shell { display: grid; grid-template-columns: 250px 1fr; min-height: 100vh; }
+:where(.pg-admin) .admin-side { background: var(--maroon); color: var(--cream); display: flex; flex-direction: column; padding: 1.2rem .9rem; position: sticky; top: 0; height: 100vh; }
+:where(.pg-admin) .admin-brand { font-family: var(--font-display); font-size: 1.4rem; padding: 0 .5rem 1rem; border-bottom: 1px dashed rgba(255, 255, 255, .3); }
+:where(.pg-admin) .admin-brand small { display: block; font-family: var(--font-script); font-size: 1.2rem; color: var(--blush); }
+:where(.pg-admin) .admin-nav { display: grid; gap: .2rem; margin-top: 1rem; }
+:where(.pg-admin) .admin-nav a { color: var(--cream); text-decoration: none; font-weight: 700; padding: .6rem .7rem; border-radius: 10px; display: flex; justify-content: space-between; align-items: center; }
+:where(.pg-admin) .admin-nav a:hover { background: rgba(255, 255, 255, .1); }
+:where(.pg-admin) .admin-nav a.active { background: var(--cream); color: var(--maroon); }
+:where(.pg-admin) .nav-badge:not(:empty) { background: var(--rose); color: var(--cocoa); border-radius: 999px; font-size: .75rem; padding: 0 .5rem; }
+:where(.pg-admin) .admin-side-foot { margin-top: auto; display: grid; gap: .5rem; font-size: .85rem; }
+:where(.pg-admin) .admin-side-foot a { color: var(--blush); }
+:where(.pg-admin) .admin-side-foot .btn { border-color: var(--cream); color: var(--cream); }
+:where(.pg-admin) .btn-xs { padding: .35rem .8rem; font-size: .82rem; }
+:where(.pg-admin) .admin-main { padding: 1.5rem clamp(1rem, 3vw, 2.2rem) 3rem; min-width: 0; }
+:where(.pg-admin) .admin-main h1 { font-size: 2rem; margin-bottom: .3rem; }
+@media (max-width: 860px) {
+:where(.pg-admin) .admin-shell { grid-template-columns: 1fr; }
+:where(.pg-admin) .admin-side { position: static; height: auto; }
+:where(.pg-admin) .admin-nav { grid-template-columns: repeat(2, 1fr); }
+
+
+}
+:where(.pg-admin) .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .9rem; margin: 1rem 0 1.5rem; }
+:where(.pg-admin) .kpi { background: #fff; border-radius: 16px; padding: 1rem 1.1rem; box-shadow: var(--shadow-soft); }
+:where(.pg-admin) .kpi span { display: block; font-weight: 800; font-size: .82rem; color: var(--cocoa-soft); text-transform: uppercase; letter-spacing: .03em; }
+:where(.pg-admin) .kpi strong { font-family: var(--font-display); font-size: 1.9rem; color: var(--maroon); }
+:where(.pg-admin) .kpi.warn { background: #fff4ea; }
+:where(.pg-admin) .admin-card { background: #fff; border-radius: 16px; padding: 1.1rem; box-shadow: var(--shadow-soft); margin-bottom: 1.2rem; }
+:where(.pg-admin) .admin-toolbar { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; margin: .8rem 0 1rem; }
+:where(.pg-admin) .admin-toolbar .input, :where(.pg-admin) .admin-toolbar .select { width: auto; min-width: 200px; padding: .55rem .8rem; }
+:where(.pg-admin) .table-scroll { overflow-x: auto; }
+:where(.pg-admin) .admin-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+:where(.pg-admin) .admin-table th, :where(.pg-admin) .admin-table td { text-align: left; padding: .65rem .6rem; border-bottom: 1px solid var(--latte); vertical-align: top; }
+:where(.pg-admin) .admin-table th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--cocoa-soft); background: #fbf6f1; }
+:where(.pg-admin) .admin-table tr:hover td { background: #fffaf6; }
+:where(.pg-admin) .row-actions { display: flex; gap: .35rem; flex-wrap: wrap; }
+:where(.pg-admin) .row-actions .btn { padding: .35rem .75rem; font-size: .82rem; }
+:where(.pg-admin) .btn-danger { background: #8a2b25; color: #fff; }
+:where(.pg-admin) .btn-danger:hover { background: #6f201b; }
+:where(.pg-admin) .pill { display: inline-block; font-size: .75rem; font-weight: 800; padding: .15rem .6rem; border-radius: 999px; }
+:where(.pg-admin) .pill-pending { background: #fff0c9; color: #7a5a00; }
+:where(.pg-admin) .pill-approved, :where(.pg-admin) .pill-active, :where(.pg-admin) .pill-Delivered { background: var(--matcha-soft); color: var(--matcha-deep); }
+:where(.pg-admin) .pill-rejected, :where(.pg-admin) .pill-blocked, :where(.pg-admin) .pill-suspended, :where(.pg-admin) .pill-Cancelled, :where(.pg-admin) .pill-hidden { background: #f6d9d6; color: #8a2b25; }
+:where(.pg-admin) .pill-Placed, :where(.pg-admin) .pill-Packed, :where(.pg-admin) .pill-Shipped { background: var(--blush); color: var(--maroon); }
+:where(.pg-admin) .empty-row { text-align: center; color: var(--cocoa-soft); padding: 1.5rem !important; }
+:where(.pg-admin) .admin-dialog { border: 0; border-radius: 20px; padding: 0; width: min(760px, 94vw); max-height: 90vh; box-shadow: 0 30px 70px rgba(0, 0, 0, .3); }
+:where(.pg-admin) .admin-dialog::backdrop { background: rgba(40, 20, 20, .55); }
+:where(.pg-admin) .dialog-head { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.2rem; border-bottom: 1px solid var(--latte); position: sticky; top: 0; background: #fff; }
+:where(.pg-admin) .dialog-head h2 { margin: 0; font-size: 1.4rem; }
+:where(.pg-admin) .dialog-close { border: 0; background: none; font-size: 1.8rem; cursor: pointer; color: var(--maroon); line-height: 1; }
+:where(.pg-admin) #adminDialogBody { padding: 1.1rem 1.2rem 1.4rem; }
+:where(.pg-admin) .detail-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+:where(.pg-admin) .detail-table th, :where(.pg-admin) .detail-table td { text-align: left; padding: .4rem .3rem; border-bottom: 1px dashed var(--latte); vertical-align: top; overflow-wrap: anywhere; }
+:where(.pg-admin) .detail-table th { width: 38%; color: var(--maroon); }
+:where(.pg-admin) .doc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin-bottom: 1rem; }
+:where(.pg-admin) .doc-grid figure { margin: 0; background: var(--cream); border-radius: 12px; padding: .5rem; text-align: center; }
+:where(.pg-admin) .doc-grid img { max-height: 220px; margin: 0 auto; border-radius: 8px; }
+:where(.pg-admin) .doc-grid figcaption { font-weight: 800; font-size: .85rem; margin-top: .3rem; }
+:where(.pg-admin) .check-list { margin: .2rem 0 1rem; padding-left: 1.1rem; }
+:where(.pg-admin) .check-list .ok { color: var(--matcha-deep); }
+:where(.pg-admin) .check-list .bad { color: #8a2b25; }
+:where(.pg-admin) .dialog-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+:where(.pg-admin) .hint-box { background: #fff7e6; border-radius: 12px; padding: .8rem 1rem; font-size: .9rem; margin-bottom: 1rem; }
+:where(.pg-admin) .wp-toast-wrap { position: fixed; bottom: 1.25rem; left: 50%; transform: translateX(-50%); z-index: 10000; display: grid; gap: .5rem; width: min(92vw, 420px); }
+:where(.pg-admin) .wp-toast { padding: .8rem 1.1rem; border-radius: 14px; font-weight: 800; box-shadow: var(--shadow-soft); transition: opacity .5s ease; }
+:where(.pg-admin) .wp-toast.is-ok { background: var(--matcha-deep); color: #fff; }
+:where(.pg-admin) .wp-toast.is-error { background: #8a2b25; color: #fff; }
+:where(.pg-admin) .wp-toast.hide { opacity: 0; }
+:where(.pg-admin) .admin-brand { display: flex; align-items: center; gap: 10px; }
+:where(.pg-admin) .admin-brand-logo { height: 46px; width: 46px; object-fit: contain; background: var(--cream); border-radius: 12px; padding: 3px; }
+:where(.pg-admin) .pill-paid { background: var(--matcha-soft); color: var(--matcha-deep); }
+:where(.pg-admin) .pill-unpaid, :where(.pg-admin) .pill-grace { background: #fff0c9; color: #7a5a00; }
+:where(.pg-admin) .pill-expired { background: #f6d9d6; color: #8a2b25; }
+:where(.pg-admin) .kpi-money { background: var(--matcha-soft); }
+:where(.pg-admin) .kpi-money strong { color: var(--matcha-deep); }
+:where(.pg-admin) code { background: var(--cream); padding: 0 .3rem; border-radius: 4px; }
+
