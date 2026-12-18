@@ -1,0 +1,293 @@
+/* seller.css - sirf "pg-seller" wrapper ke andar lagti hai (React mein page-scoped). :where() specificity nahi barhata. */
+:where(.pg-seller) .seller-page {
+  padding: 2rem 0 4rem;
+}
+:where(.pg-seller) .seller-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 0.85rem 1.25rem;
+  margin-bottom: 1.75rem;
+  box-shadow: var(--shadow-soft);
+}
+:where(.pg-seller) .seller-nav a {
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: var(--cocoa);
+  padding: 0.45rem 1rem;
+  border-radius: var(--radius-pill);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+:where(.pg-seller) .seller-nav a:hover {
+  background: var(--blush);
+  color: var(--maroon);
+}
+:where(.pg-seller) .seller-nav a.active {
+  background: var(--maroon);
+  color: var(--cream);
+}
+:where(.pg-seller) .seller-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+:where(.pg-seller) .seller-header p {
+  margin: 0;
+  color: var(--cocoa-soft);
+  font-weight: 600;
+}
+:where(.pg-seller) .stitched-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 1.5rem;
+}
+:where(.pg-seller) .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 2rem;
+}
+:where(.pg-seller) .stat-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  box-shadow: var(--shadow-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+:where(.pg-seller) .stat-card.stat-matcha {
+  border-color: var(--matcha-deep);
+  background: var(--matcha-soft);
+}
+:where(.pg-seller) .stat-card.stat-warn {
+  border-color: var(--rose-deep);
+  background: var(--blush);
+}
+:where(.pg-seller) .stat-label {
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cocoa-soft);
+}
+:where(.pg-seller) .stat-value {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  color: var(--maroon);
+  line-height: 1.1;
+}
+:where(.pg-seller) .stat-sub {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--cocoa);
+}
+:where(.pg-seller) .quick-links-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+:where(.pg-seller) .quick-link-card {
+  display: block;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  text-decoration: none;
+  color: var(--cocoa);
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+:where(.pg-seller) .quick-link-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--rose);
+}
+:where(.pg-seller) .quick-link-card h3 {
+  margin-bottom: 0.35rem;
+  font-size: 1.2rem;
+}
+:where(.pg-seller) .quick-link-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--cocoa-soft);
+}
+:where(.pg-seller) .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+:where(.pg-seller) .seller-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  min-width: 650px;
+}
+:where(.pg-seller) .seller-table th {
+  background: var(--blush);
+  color: var(--maroon);
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+:where(.pg-seller) .seller-table td {
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--latte);
+  vertical-align: middle;
+  font-size: 0.95rem;
+}
+:where(.pg-seller) .seller-table tr:last-child td {
+  border-bottom: none;
+}
+:where(.pg-seller) .table-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: var(--radius-sm);
+  background: var(--blush);
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+:where(.pg-seller) .table-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+:where(.pg-seller) .product-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+:where(.pg-seller) .action-group {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+:where(.pg-seller) .btn-sm {
+  padding: 0.45rem 0.95rem;
+  font-size: 0.85rem;
+}
+:where(.pg-seller) .form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem 1.25rem;
+}
+:where(.pg-seller) .form-grid .full-span {
+  grid-column: 1 / -1;
+}
+:where(.pg-seller) .checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-weight: 700;
+  color: var(--maroon);
+  cursor: pointer;
+}
+:where(.pg-seller) .checkbox-row input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--matcha-deep);
+}
+:where(.pg-seller) .city-charges-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.85rem;
+  margin-top: 0.5rem;
+}
+:where(.pg-seller) .city-charge-box {
+  background: var(--cream);
+  border: 2px solid var(--latte);
+  border-radius: var(--radius-sm);
+  padding: 0.75rem 0.9rem;
+  display: grid;
+  gap: 0.5rem;
+}
+:where(.pg-seller) .order-card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem;
+  box-shadow: var(--shadow-soft);
+  margin-bottom: 1.25rem;
+}
+:where(.pg-seller) .order-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1rem;
+}
+:where(.pg-seller) .order-items-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 1rem;
+  display: grid;
+  gap: 0.4rem;
+}
+:where(.pg-seller) .order-items-list li {
+  background: var(--cream);
+  padding: 0.55rem 0.85rem;
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+}
+:where(.pg-seller) .order-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.85rem;
+  align-items: end;
+  background: var(--cream);
+  padding: 1rem;
+  border-radius: var(--radius-md);
+}
+:where(.pg-seller) .empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+}
+@media (max-width: 600px) {
+:where(.pg-seller) .seller-page {
+    padding: 1.25rem 0 3rem;
+  }
+:where(.pg-seller) .seller-nav {
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+:where(.pg-seller) .seller-nav a {
+    text-align: center;
+  }
+:where(.pg-seller) .form-grid {
+    grid-template-columns: 1fr;
+  }
+:where(.pg-seller) .stat-value {
+    font-size: 2rem;
+  }
+:where(.pg-seller) .order-controls {
+    grid-template-columns: 1fr;
+  }
+
+
+}

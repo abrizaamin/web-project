@@ -1,0 +1,47 @@
+/* planner.css - sirf "pg-planner" wrapper ke andar lagti hai (React mein page-scoped). :where() specificity nahi barhata. */
+:where(.pg-planner) .planner-wrap { max-width: 860px; margin: 40px auto 0; padding: 0 16px; }
+:where(.pg-planner) .planner-intro { text-align: center; margin-bottom: 24px; }
+:where(.pg-planner) .planner-intro .hand { font-family: var(--f-hand); font-size: 1.7rem; color: var(--k-rose-deep); margin: 0; }
+:where(.pg-planner) .planner-intro h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); margin: 4px 0 8px; }
+:where(.pg-planner) .planner-intro p { color: var(--k-cocoa-soft); max-width: 52ch; margin: 0 auto; }
+:where(.pg-planner) .planner-card { background: #fff; border: 1px solid var(--line); border-radius: 32px; padding: 32px; }
+:where(.pg-planner) .planner-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+:where(.pg-planner) .planner-grid .full { grid-column: 1 / -1; }
+:where(.pg-planner) .planner-grid label { display: block; font-weight: 700; color: var(--k-maroon); margin-bottom: 4px; }
+:where(.pg-planner) .planner-grid input, :where(.pg-planner) .planner-grid select, :where(.pg-planner) .planner-grid textarea {
+  width: 100%; padding: 12px 14px; border: 2px solid var(--k-latte); border-radius: 14px; background: var(--k-cream); font: inherit; color: var(--k-cocoa); }
+:where(.pg-planner) .planner-grid textarea { min-height: 110px; resize: vertical; }
+:where(.pg-planner) .planner-grid input:focus, :where(.pg-planner) .planner-grid select:focus, :where(.pg-planner) .planner-grid textarea:focus { border-color: var(--k-rose); outline: none; }
+:where(.pg-planner) .hint { font-size: .88rem; color: var(--k-cocoa-soft); margin: 4px 0 0; }
+:where(.pg-planner) .btn-plan { width: 100%; margin-top: 8px; padding: 15px; border: 0; border-radius: 999px; background: var(--k-maroon); color: var(--k-cream); font: inherit; font-weight: 700; font-size: 1.1rem; cursor: pointer; }
+:where(.pg-planner) .btn-plan:hover { background: var(--k-rose-deep); }
+:where(.pg-planner) .planner-error { color: #9b2c2c; background: #fde8e8; border-radius: 12px; margin: 12px 0 0; }
+:where(.pg-planner) .planner-error:not(:empty) { padding: 10px 14px; }
+:where(.pg-planner) .results-head { text-align: center; margin-bottom: 20px; }
+:where(.pg-planner) .results-head h1 { margin: 0 0 6px; }
+:where(.pg-planner) .results-meta { color: var(--k-cocoa-soft); margin: 0; }
+:where(.pg-planner) .gift-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; margin: 24px 0; }
+:where(.pg-planner) .gift-card { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 14px; display: flex; flex-direction: column; }
+:where(.pg-planner) .gift-img { aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: var(--k-matcha-soft); display: grid; place-items: center; font-size: 3.4rem; }
+:where(.pg-planner) .gift-card:nth-child(even) .gift-img { background: var(--k-blush); }
+:where(.pg-planner) .gift-img img { width: 100%; height: 100%; object-fit: cover; }
+:where(.pg-planner) .gift-card h3 { font-size: 1.1rem; margin: 12px 0 2px; }
+:where(.pg-planner) .gift-shop { color: var(--k-cocoa-soft); font-size: .9rem; margin: 0; }
+:where(.pg-planner) .gift-price { font-weight: 800; color: var(--k-rose-deep); margin: 8px 0 12px; font-size: 1.1rem; }
+:where(.pg-planner) .btn-swap { margin-top: auto; padding: 10px; border: 2px solid var(--k-maroon); border-radius: 999px; background: transparent; color: var(--k-maroon); font: inherit; font-weight: 700; cursor: pointer; }
+:where(.pg-planner) .btn-swap:hover { background: var(--k-blush); }
+:where(.pg-planner) .summary-bar { background: var(--k-matcha-soft); border-radius: 24px; padding: 20px 24px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+:where(.pg-planner) .summary-bar .nums { display: flex; gap: 28px; flex-wrap: wrap; }
+:where(.pg-planner) .summary-bar .nums div span { display: block; font-size: .85rem; color: var(--k-cocoa-soft); }
+:where(.pg-planner) .summary-bar .nums div strong { font-family: var(--f-head); font-size: 1.4rem; color: var(--k-maroon); }
+:where(.pg-planner) .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+:where(.pg-planner) .btn-addall { padding: 13px 26px; border: 0; border-radius: 999px; background: var(--k-matcha); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+:where(.pg-planner) .btn-again { padding: 11px 22px; border-radius: 999px; border: 2px solid var(--k-maroon); color: var(--k-maroon); text-decoration: none; font-weight: 700; }
+:where(.pg-planner) .empty-plan { text-align: center; padding: 40px 20px; border: 1px solid var(--line); border-radius: 28px; background: var(--k-blush); }
+:where(.pg-planner) .toast { margin-top: 16px; text-align: center; font-weight: 700; color: var(--k-matcha); }
+:where(.pg-planner) .toast:empty { display: none; }
+@media (max-width: 600px) {
+:where(.pg-planner) .planner-grid { grid-template-columns: 1fr; }
+:where(.pg-planner) .planner-card { padding: 22px 18px; }
+ 
+}
