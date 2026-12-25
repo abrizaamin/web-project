@@ -1,13 +1,16 @@
 /* App.jsx - Saare routes (owner: Member 1). Dusre members apni pages yahan "ROUTES" mein jodenge (PR se).
    Pages lazy load hoti hain - pehli dafa site jaldi khulti hai. */
+
 import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import { SiteLayout } from "./components/Layout.jsx";
 import { RequireAuth, RequireAdmin, GuestOnly } from "./components/Guards.jsx";
 import { Loading } from "./components/Feedback.jsx";
+import { CartProvider } from "./features/orders/CartContext.jsx";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
+
 // Member 1
 const LoginPage = lazy(() => import("./features/auth/LoginPage.jsx"));
 const SignupPage = lazy(() => import("./features/auth/SignupPage.jsx"));
@@ -26,56 +29,77 @@ const AdminEmails = adminPage("AdminEmails");
 const AdminSettings = adminPage("AdminSettings");
 const AdminChangePassword = adminPage("AdminChangePassword");
 
+// Member 3
+const CartPage = lazy(() => import("./features/orders/CartPage.jsx"));
+const CheckoutPage = lazy(() => import("./features/orders/CheckoutPage.jsx"));
+const OrderConfirmationPage = lazy(() => import("./features/orders/OrderConfirmationPage.jsx"));
+const OrdersPage = lazy(() => import("./features/orders/OrdersPage.jsx"));
+const TrackingPage = lazy(() => import("./features/orders/TrackingPage.jsx"));
+const AdminOrdersPage = lazy(() => import("./features/orders/AdminOrdersPage.jsx"));
+
 export default function App() {
   return (
-    <Suspense fallback={<Loading />}>
-      <Routes>
-        {/* ---------- Public site (navbar + footer) ---------- */}
-        <Route element={<SiteLayout />}>
-          <Route path="/" element={<Home />} />
+    <CartProvider>
+      <Suspense fallback={<Loading />}>
+        <Routes>
+          {/* ---------- Public site (navbar + footer) ---------- */}
+          <Route element={<SiteLayout />}>
+            <Route path="/" element={<Home />} />
+            <Route path="/cart" element={<CartPage />} />
 
-          <Route element={<GuestOnly />}>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
+            <Route element={<GuestOnly />}>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/signup" element={<SignupPage />} />
+            </Route>
+
+            {/* Koi bhi logged-in buyer/seller */}
+            <Route element={<RequireAuth />}>
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
+            </Route>
+
+            {/* Sirf buyer (Member 3) */}
+            <Route element={<RequireAuth roles={["buyer"]} />}>
+              <Route path="/checkout" element={<CheckoutPage />} />
+              <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
+              <Route path="/orders" element={<OrdersPage />} />
+              <Route path="/tracking/:id" element={<TrackingPage />} />
+              <Route path="/orders/:id/tracking" element={<TrackingPage />} />
+            </Route>
+
+            {/* Sirf seller */}
+            <Route element={<RequireAuth roles={["seller"]} />}>
+              <Route path="/seller/subscription" element={<SubscriptionPage />} />
+              {/* Member 4: /seller/dashboard, /seller/products, /seller/shop-setup ... */}
+            </Route>
+
+            {/* ======= ROUTES: dusre members yahan jodein =======
+                Member 2: /products?category=..., /wishlist, reviews
+                Member 3: /cart, /checkout, /orders, /orders/:id/tracking
+                Member 4: /shops, /shop/:id, /product/:id, /seller/register, /seller/*
+               ================================================== */}
+
+            <Route path="*" element={<NotFound />} />
           </Route>
 
-          {/* Koi bhi logged-in buyer/seller */}
-          <Route element={<RequireAuth />}>
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/notifications" element={<NotificationsPage />} />
+          {/* ---------- Admin (alag layout, alag login) ---------- */}
+          <Route path="/admin/login" element={<AdminLogin />} />
+          <Route element={<RequireAdmin />}>
+            <Route element={<AdminLayout />}>
+              <Route path="/admin" element={<AdminOverview />} />
+              <Route path="/admin/buyers" element={<AdminBuyers />} />
+              <Route path="/admin/sellers" element={<AdminSellers />} />
+              <Route path="/admin/orders" element={<AdminOrdersPage />} />
+              <Route path="/admin/payments" element={<AdminPayments />} />
+              <Route path="/admin/emails" element={<AdminEmails />} />
+              <Route path="/admin/settings" element={<AdminSettings />} />
+              <Route path="/admin/notifications" element={<NotificationsPage />} />
+              <Route path="/admin/change-password" element={<AdminChangePassword />} />
+              {/* Member 2/3/4 ke admin pages yahan */}
+            </Route>
           </Route>
-
-          {/* Sirf seller */}
-          <Route element={<RequireAuth roles={["seller"]} />}>
-            <Route path="/seller/subscription" element={<SubscriptionPage />} />
-            {/* Member 4: /seller/dashboard, /seller/products, /seller/shop-setup ... */}
-          </Route>
-
-          {/* ======= ROUTES: dusre members yahan jodein =======
-              Member 2: /products?category=..., /wishlist, reviews
-              Member 3: /cart, /checkout, /orders, /orders/:id/tracking
-              Member 4: /shops, /shop/:id, /product/:id, /seller/register, /seller/*
-             ================================================== */}
-
-          <Route path="*" element={<NotFound />} />
-        </Route>
-
-        {/* ---------- Admin (alag layout, alag login) ---------- */}
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route element={<RequireAdmin />}>
-          <Route element={<AdminLayout />}>
-            <Route path="/admin" element={<AdminOverview />} />
-            <Route path="/admin/buyers" element={<AdminBuyers />} />
-            <Route path="/admin/sellers" element={<AdminSellers />} />
-            <Route path="/admin/payments" element={<AdminPayments />} />
-            <Route path="/admin/emails" element={<AdminEmails />} />
-            <Route path="/admin/settings" element={<AdminSettings />} />
-            <Route path="/admin/notifications" element={<NotificationsPage />} />
-            <Route path="/admin/change-password" element={<AdminChangePassword />} />
-            {/* Member 2/3/4 ke admin pages yahan */}
-          </Route>
-        </Route>
-      </Routes>
-    </Suspense>
+        </Routes>
+      </Suspense>
+    </CartProvider>
   );
 }
