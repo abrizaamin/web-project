@@ -1,8 +1,11 @@
 /* app.js - Express app: security middleware + sab routes yahan judte hain.
    DUSRE MEMBERS apne routes yahan "ROUTES" section mein ek line se jodenge (Member 1 se PR review). */
 
+
+import orderRoutes from "./orders/order.routes.js";
 import shopRoutes from "./shops/shops.routes.js";
 import productRoutes from "./products/products.routes.js";
+
 
 import express from "express";
 import cookieParser from "cookie-parser";
@@ -46,7 +49,6 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/admin", adminRoutes);
 // Member 2:  app.use("/api/categories", categoryRoutes);  app.use("/api/reviews", reviewRoutes);  app.use("/api/wishlist", wishlistRoutes);
-// Member 3:  app.use("/api/orders", orderRoutes);
 // Member 4
 app.use("/api/shops", shopRoutes);
 app.use("/api/products", productRoutes);
