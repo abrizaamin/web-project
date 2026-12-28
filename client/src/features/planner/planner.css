@@ -1,0 +1,13 @@
+/* planner.css (feature) - Small extras; the main look is in styles/planner.css */
+.planner-wrap { padding-bottom: 3rem; }
+.pg-planner .planner-wrap.is-wide { max-width: 1080px; }
+.gift-card h3 a { color: inherit; text-decoration: none; }
+.gift-buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: auto; }
+.gift-buttons .btn-swap { flex: 1 1 auto; padding: .5rem .8rem; font-size: .9rem; }
+.gift-buttons .btn-swap:disabled, .btn-plan:disabled { opacity: .55; cursor: not-allowed; }
+.actions a.btn-addall { text-decoration: none; }
+.pg-planner button.btn-again { background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
+.planner-note { text-align: center; margin-top: .8rem; font-size: .9rem; }
+.pg-planner .planner-intro .hand { margin: 0 auto; }
+.pg-planner .gift-img { position: relative; }
+.pg-planner .gift-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

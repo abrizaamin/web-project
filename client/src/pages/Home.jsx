@@ -1,5 +1,6 @@
 /* Home.jsx - Home page (owner: Member 2): search, categories, best sellers, featured shops, top rated, recently viewed.
-   Legacy: old/index.html + old/js/home.js.  The AI Gift Planner button comes back in Phase 3. */
+   Legacy: old/index.html + old/js/home.js.
+   The AI Gift Planner button opens /gift-planner (that page is part of Phase 3). */
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api, { getErrorMessage } from "../lib/api.js";
@@ -26,7 +27,7 @@ function Hero() {
         <p className="hero-lead">Discover small-batch crochet bouquets, poured candles, custom Lahore cakes, paintings, pipe-cleaner blooms, and curated gift baskets.</p>
         <div className="hero-actions">
           <Link to="/products" className="btn-explore-pill">Explore All Products</Link>
-          <Link to="/shops" className="btn-planner-pill">Meet Our Makers</Link>
+          <Link to="/gift-planner" className="btn-planner-pill">✨ Try AI Gift Planner</Link>
         </div>
         <HomeSearch />
         <div className="hero-highlights">

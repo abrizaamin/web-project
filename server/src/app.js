@@ -8,6 +8,7 @@ import publicProductRoutes from "./catalog/products.public.routes.js";
 import publicShopRoutes from "./catalog/shops.public.routes.js";
 import wishlistRoutes from "./wishlist/wishlist.routes.js";
 import reviewRoutes from "./reviews/reviews.routes.js";
+import plannerRoutes from "./planner/planner.routes.js";
 
 import express from "express";
 import cookieParser from "cookie-parser";
@@ -54,6 +55,7 @@ app.use("/api/admin", adminRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/wishlist", wishlistRoutes);
 app.use("/api/reviews", reviewRoutes);
+app.use("/api/planner", plannerRoutes);
 // Member 3:  app.use("/api/orders", orderRoutes);
 // Member 4
 app.use("/api/shops", shopRoutes);

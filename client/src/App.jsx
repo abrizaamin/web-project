@@ -36,6 +36,7 @@ const ProductPage = lazy(() => import("./features/catalog/ProductPage.jsx"));
 const ShopsPage = lazy(() => import("./features/catalog/ShopsPage.jsx"));
 const ShopPage = lazy(() => import("./features/catalog/ShopPage.jsx"));
 const WishlistPage = lazy(() => import("./features/catalog/WishlistPage.jsx"));
+const GiftPlannerPage = lazy(() => import("./features/planner/GiftPlannerPage.jsx"));
 
 // Member 3
 const CartPage = lazy(() => import("./features/orders/CartPage.jsx"));
@@ -58,6 +59,7 @@ export default function App() {
             <Route path="/product/:id" element={<ProductPage />} />
             <Route path="/shops" element={<ShopsPage />} />
             <Route path="/shop/:id" element={<ShopPage />} />
+            <Route path="/gift-planner" element={<GiftPlannerPage />} />
             <Route path="/cart" element={<CartPage />} />
 
             <Route element={<GuestOnly />}>
