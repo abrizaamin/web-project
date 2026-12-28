@@ -3,6 +3,7 @@
 
 import shopRoutes from "./shops/shops.routes.js";
 import productRoutes from "./products/products.routes.js";
+import categoryRoutes from "./categories/categories.routes.js";
 
 import express from "express";
 import cookieParser from "cookie-parser";
@@ -45,7 +46,8 @@ app.use("/api/users", userRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/admin", adminRoutes);
-// Member 2:  app.use("/api/categories", categoryRoutes);  app.use("/api/reviews", reviewRoutes);  app.use("/api/wishlist", wishlistRoutes);
+// Member 2  (next: /api/reviews, /api/wishlist)
+app.use("/api/categories", categoryRoutes);
 // Member 3:  app.use("/api/orders", orderRoutes);
 // Member 4
 app.use("/api/shops", shopRoutes);
