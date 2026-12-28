@@ -6,7 +6,7 @@ import api, { getErrorMessage } from "../lib/api.js";
 import { ErrorBox, Loading, useTitle } from "../components/Feedback.jsx";
 import { Page } from "../components/Layout.jsx";
 import HomeSearch from "../features/catalog/HomeSearch.jsx";
-import ProductCard, { ProductImage } from "../features/catalog/ProductCard.jsx";
+import ProductCard, { ProductImage, ShopLogo } from "../features/catalog/ProductCard.jsx";
 import { getRecentlyViewed } from "../features/catalog/links.js";
 import { useCategories } from "../features/catalog/useCategories.js";
 
@@ -88,6 +88,7 @@ function ShopCard({ shop, categoryOf }) {
   return (
     <article className="p2-shop-card">
       <div>
+        <ShopLogo shop={shop} />
         <h3>{shop.name}</h3>
         <span className="p2-shop-city">📍 {shop.city || "Pakistan"}</span>
         <div className="p2-shop-cat-chips">

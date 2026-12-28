@@ -58,7 +58,7 @@ Seller and admin product routes are Member 4's and use the same `/api/products` 
 | Method | Path | Who | Returns |
 |---|---|---|---|
 | GET | /?q=&category=&limit= | public | `[{ _id, name, slug, city, logo, description, isFeatured, categories, productCount, soldCount, ratingAvg, ratingCount }]` |
-| GET | /:id | public | `{ shop, stats, groups }`, products grouped by category and sub category |
+| GET | /:id | public | `{ shop, stats, groups }` (`shop.logo` and `shop.banner` are picture addresses), products grouped by category and sub category |
 
 Order: featured shops first, then most sold. CNIC and bank details are never sent.
 

@@ -2,12 +2,31 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api, { getErrorMessage } from "../../lib/api.js";
-import { ErrorBox, Loading, useTitle } from "../../components/Feedback.jsx";
+import { ErrorBox, Loading, formatPKR, useTitle } from "../../components/Feedback.jsx";
 import { Page } from "../../components/Layout.jsx";
 import ProductCard, { ProductImage, Stars } from "./ProductCard.jsx";
 import { shopLinks } from "./links.js";
 
 const BACK = { to: "/shops", label: "All makers" };
+
+/* The seller's own hero picture. A shop without one simply starts with the card below */
+function ShopBanner({ shop }) {
+  const [failed, setFailed] = useState(false);
+  if (!shop.banner || failed) return null;
+  return <img src={shop.banner} alt={`${shop.name} banner`} className="shop-banner" onError={() => setFailed(true)} />;
+}
+
+/* Where this shop delivers and what it costs. No list = everywhere, for one price */
+function DeliveryCities({ shop }) {
+  const cities = shop.deliveryCities || [];
+  const rows = cities.length ? cities : [{ city: "All cities", fee: shop.defaultDeliveryFee || 0 }];
+  return (
+    <div className="shop-delivery">
+      <strong>🚚 Delivers to</strong>
+      <ul>{rows.map((c) => <li key={c.city}>{c.city} <span>{c.fee ? formatPKR(c.fee) : "Free"}</span></li>)}</ul>
+    </div>
+  );
+}
 
 function ShopHeader({ shop, stats }) {
   const links = shopLinks(shop.socialLinks);
@@ -25,6 +44,7 @@ function ShopHeader({ shop, stats }) {
           <span>· {stats.productCount} product{stats.productCount === 1 ? "" : "s"} · {stats.soldCount} sold</span>
         </div>
         {shop.description ? <p className="shop-bio">{shop.description}</p> : null}
+        <DeliveryCities shop={shop} />
         {links.length ? (
           <div className="shop-links-row">{links.map(([label, url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer nofollow" className="shop-social-pill">{label}</a>)}</div>
         ) : null}
@@ -89,6 +109,7 @@ function ShopDetail({ id }) {
 
   return (
     <>
+      <ShopBanner shop={data.shop} />
       <ShopHeader shop={data.shop} stats={data.stats} />
       {data.groups.length ? data.groups.map((g) => <CategorySection key={g.slug} group={g} />) : (
         <div className="shop-empty-box">
