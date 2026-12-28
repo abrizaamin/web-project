@@ -38,6 +38,8 @@ const ShopsPage = lazy(() => import("./features/catalog/ShopsPage.jsx"));
 const ShopPage = lazy(() => import("./features/catalog/ShopPage.jsx"));
 const WishlistPage = lazy(() => import("./features/catalog/WishlistPage.jsx"));
 const GiftPlannerPage = lazy(() => import("./features/planner/GiftPlannerPage.jsx"));
+const AdminCategoriesPage = lazy(() => import("./features/catalog/AdminCategoriesPage.jsx"));
+const AdminReviewsPage = lazy(() => import("./features/catalog/AdminReviewsPage.jsx"));
 
 // Member 3
 const CartPage = lazy(() => import("./features/orders/CartPage.jsx"));
@@ -112,7 +114,9 @@ export default function App() {
               <Route path="/admin/settings" element={<AdminSettings />} />
               <Route path="/admin/notifications" element={<NotificationsPage />} />
               <Route path="/admin/change-password" element={<AdminChangePassword />} />
-              {/* Member 2/3/4 ke admin pages yahan */}
+              <Route path="/admin/categories" element={<AdminCategoriesPage />} />
+              <Route path="/admin/reviews" element={<AdminReviewsPage />} />
+              {/* Member 4 ke admin pages yahan: /admin/shops, /admin/products */}
             </Route>
           </Route>
         </Routes>
