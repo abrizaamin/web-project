@@ -21,6 +21,13 @@ export function ProductImage({ src, alt, emoji = "🎁", className = "p2-thumb-i
   return <img src={src} alt={alt} className={className} loading="lazy" onError={() => setFailed(true)} />;
 }
 
+/* Small round shop logo for the shop cards. Shows nothing when the shop has no logo (or it can't be loaded) */
+export function ShopLogo({ shop }) {
+  const [failed, setFailed] = useState(false);
+  if (!shop.logo || failed) return null;
+  return <img src={shop.logo} alt="" className="shop-card-logo" loading="lazy" onError={() => setFailed(true)} />;
+}
+
 export function WishButton({ product, inline = false }) {
   const { isSaved, toggle } = useWishlist();
   const saved = isSaved(product._id);

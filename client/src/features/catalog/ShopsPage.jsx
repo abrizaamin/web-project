@@ -4,7 +4,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import api, { getErrorMessage } from "../../lib/api.js";
 import { EmptyBox, ErrorBox, Loading, useTitle } from "../../components/Feedback.jsx";
 import { Page } from "../../components/Layout.jsx";
-import { Stars } from "./ProductCard.jsx";
+import { ShopLogo, Stars } from "./ProductCard.jsx";
 import { useCategories } from "./useCategories.js";
 import "./catalog.css";
 
@@ -12,6 +12,7 @@ export function ShopCard({ shop, categoryOf }) {
   return (
     <article className="shop-card">
       <div className="shop-card-body">
+        <ShopLogo shop={shop} />
         <h2 className="shop-card-title">{shop.name}</h2>
         <div className="shop-card-city">📍 {shop.city || "Pakistan"}</div>
         <div className="rating-summary shop-card-rating">
