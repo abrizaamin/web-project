@@ -1,0 +1,5 @@
+/* catalog.css - Small extras for Member 2's pages (the main look is in styles/features.css and products.css) */
+.catalog-results { transition: opacity .15s ease; }
+.catalog-results.is-loading { opacity: .5; pointer-events: none; }
+.catalog-pager { display: flex; justify-content: center; align-items: center; gap: .9rem; margin-top: 1.8rem; font-weight: 700; color: var(--maroon); }
+.catalog-pager .btn:disabled { opacity: .45; cursor: not-allowed; }

@@ -7,6 +7,7 @@ import { SiteLayout } from "./components/Layout.jsx";
 import { RequireAuth, RequireAdmin, GuestOnly } from "./components/Guards.jsx";
 import { Loading } from "./components/Feedback.jsx";
 import { CartProvider } from "./features/orders/CartContext.jsx";
+import { WishlistProvider } from "./features/catalog/WishlistContext.jsx";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
@@ -29,6 +30,9 @@ const AdminEmails = adminPage("AdminEmails");
 const AdminSettings = adminPage("AdminSettings");
 const AdminChangePassword = adminPage("AdminChangePassword");
 
+// Member 2
+const ProductsPage = lazy(() => import("./features/catalog/ProductsPage.jsx"));
+
 // Member 3
 const CartPage = lazy(() => import("./features/orders/CartPage.jsx"));
 const CheckoutPage = lazy(() => import("./features/orders/CheckoutPage.jsx"));
@@ -40,11 +44,13 @@ const AdminOrdersPage = lazy(() => import("./features/orders/AdminOrdersPage.jsx
 export default function App() {
   return (
     <CartProvider>
+    <WishlistProvider>
       <Suspense fallback={<Loading />}>
         <Routes>
           {/* ---------- Public site (navbar + footer) ---------- */}
           <Route element={<SiteLayout />}>
             <Route path="/" element={<Home />} />
+            <Route path="/products" element={<ProductsPage />} />
             <Route path="/cart" element={<CartPage />} />
 
             <Route element={<GuestOnly />}>
@@ -74,9 +80,9 @@ export default function App() {
             </Route>
 
             {/* ======= ROUTES: dusre members yahan jodein =======
-                Member 2: /products?category=..., /wishlist, reviews
+                Member 2: /product/:id, /shops, /shop/:id, /wishlist (next)
                 Member 3: /cart, /checkout, /orders, /orders/:id/tracking
-                Member 4: /shops, /shop/:id, /product/:id, /seller/register, /seller/*
+                Member 4: /seller/register, /seller/*
                ================================================== */}
 
             <Route path="*" element={<NotFound />} />
@@ -100,6 +106,7 @@ export default function App() {
           </Route>
         </Routes>
       </Suspense>
+    </WishlistProvider>
     </CartProvider>
   );
 }
