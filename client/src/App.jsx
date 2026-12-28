@@ -33,6 +33,9 @@ const AdminChangePassword = adminPage("AdminChangePassword");
 // Member 2
 const ProductsPage = lazy(() => import("./features/catalog/ProductsPage.jsx"));
 const ProductPage = lazy(() => import("./features/catalog/ProductPage.jsx"));
+const ShopsPage = lazy(() => import("./features/catalog/ShopsPage.jsx"));
+const ShopPage = lazy(() => import("./features/catalog/ShopPage.jsx"));
+const WishlistPage = lazy(() => import("./features/catalog/WishlistPage.jsx"));
 
 // Member 3
 const CartPage = lazy(() => import("./features/orders/CartPage.jsx"));
@@ -53,6 +56,8 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/products" element={<ProductsPage />} />
             <Route path="/product/:id" element={<ProductPage />} />
+            <Route path="/shops" element={<ShopsPage />} />
+            <Route path="/shop/:id" element={<ShopPage />} />
             <Route path="/cart" element={<CartPage />} />
 
             <Route element={<GuestOnly />}>
@@ -66,8 +71,9 @@ export default function App() {
               <Route path="/notifications" element={<NotificationsPage />} />
             </Route>
 
-            {/* Sirf buyer (Member 3) */}
+            {/* Sirf buyer (Member 2 + 3) */}
             <Route element={<RequireAuth roles={["buyer"]} />}>
+              <Route path="/wishlist" element={<WishlistPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
               <Route path="/orders" element={<OrdersPage />} />
@@ -82,7 +88,6 @@ export default function App() {
             </Route>
 
             {/* ======= ROUTES: dusre members yahan jodein =======
-                Member 2: /shops, /shop/:id, /wishlist (next)
                 Member 3: /cart, /checkout, /orders, /orders/:id/tracking
                 Member 4: /seller/register, /seller/*
                ================================================== */}

@@ -1,5 +1,5 @@
 /* WishlistContext.jsx - Which products has this buyer saved? (owner: Member 2)
-   const { isSaved, toggle, count } = useWishlist(); */
+   const { isSaved, toggle, count, loaded } = useWishlist(); */
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import api, { getErrorMessage } from "../../lib/api.js";
@@ -14,14 +14,16 @@ export function WishlistProvider({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
   const [ids, setIds] = useState([]);
+  const [loaded, setLoaded] = useState(false); // true once the list has arrived from the server
   const busy = useRef(new Set()); // products being saved right now (ignores double clicks)
   const buyerId = user && user.role === "buyer" ? user._id : null;
 
   useEffect(() => {
     setIds([]);
+    setLoaded(false);
     if (!buyerId) return undefined;
     let alive = true;
-    api.get("/wishlist/ids").then(({ data }) => { if (alive) setIds(data); }).catch(() => { /* hearts just stay empty */ });
+    api.get("/wishlist/ids").then(({ data }) => { if (alive) { setIds(data); setLoaded(true); } }).catch(() => { /* hearts just stay empty */ });
     return () => { alive = false; };
   }, [buyerId]);
 
@@ -52,7 +54,7 @@ export function WishlistProvider({ children }) {
     }
   }, [user, ids, toast, navigate, location.pathname, location.search]);
 
-  const value = useMemo(() => ({ isSaved, toggle, count: ids.length }), [isSaved, toggle, ids.length]);
+  const value = useMemo(() => ({ isSaved, toggle, count: ids.length, loaded }), [isSaved, toggle, ids.length, loaded]);
   return <WishlistContext.Provider value={value}>{children}</WishlistContext.Provider>;
 }
 
