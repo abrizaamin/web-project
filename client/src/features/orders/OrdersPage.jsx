@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api from "../../api.js";
+import api from "../../lib/api.js";
 import { useCart } from "./CartContext.jsx";
 
 function formatPKR(n) {
@@ -12,7 +12,7 @@ export default function OrdersPage() {
   const [tab, setTab] = useState("All");
   const { addItem } = useCart();
 
-  const load = () => api.get("/orders/mine").then((res) => setOrders(res.data?.data || []));
+  const load = () => api.get("/orders/mine").then((res) => setOrders(res.data || []));
   useEffect(() => { load(); }, []);
 
   const handleCancel = async (id) => {

@@ -12,6 +12,7 @@ export const ADMIN_NAV = [
   ["/admin", "📊 Overview", true],
   ["/admin/buyers", "👥 Buyers"],
   ["/admin/sellers", "🪪 Sellers"],
+  ["/admin/orders", "📦 Orders"],
   ["/admin/payments", "💳 Payments"],
   ["/admin/emails", "✉️ Email outbox"],
   ["/admin/settings", "⚙️ Settings"]

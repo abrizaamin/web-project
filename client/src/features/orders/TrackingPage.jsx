@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import api from "../../api.js";
+import api from "../../lib/api.js";
 
 const STEPS = ["Placed", "Packed", "Shipped", "Delivered"];
 
@@ -9,7 +9,7 @@ export default function TrackingPage() {
   const [order, setOrder] = useState(null);
 
   useEffect(() => {
-    api.get(`/orders/${id}`).then((res) => setOrder(res.data?.data || null)).catch(() => setOrder(null));
+    api.get(`/orders/${id}`).then((res) => setOrder(res.data || null)).catch(() => setOrder(null));
   }, [id]);
 
   if (!order) {
