@@ -130,8 +130,6 @@ async function seedShops() {
       }
       shop = await Shop.create({ ...shopData, owner: owner._id, status: "active", approvedAt: new Date() });
     }
-    // Demo hero picture for the shop page (only when the shop has none)
-    if (!shop.banner) await Shop.updateOne({ _id: shop._id }, { $set: { banner: imageOf[products[0].category] } });
     let added = 0;
     for (const { color, size, ...p } of products) {
       if (await Product.exists({ shop: shop._id, title: p.title })) continue;
