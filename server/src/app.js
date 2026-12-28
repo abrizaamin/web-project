@@ -4,6 +4,7 @@
 import shopRoutes from "./shops/shops.routes.js";
 import productRoutes from "./products/products.routes.js";
 import categoryRoutes from "./categories/categories.routes.js";
+import publicProductRoutes from "./catalog/products.public.routes.js";
 
 import express from "express";
 import cookieParser from "cookie-parser";
@@ -52,6 +53,8 @@ app.use("/api/categories", categoryRoutes);
 // Member 4
 app.use("/api/shops", shopRoutes);
 app.use("/api/products", productRoutes);
+// Member 2: public product pages - must stay AFTER productRoutes (its /mine and /admin come first)
+app.use("/api/products", publicProductRoutes);
 /* ===================================================== */
 
 app.use("/api", notFoundHandler);
