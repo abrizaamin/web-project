@@ -50,6 +50,8 @@ app.use("/api/subscriptions", subscriptionRoutes);
 app.use("/api/admin", adminRoutes);
 // Member 2:  app.use("/api/categories", categoryRoutes);  app.use("/api/reviews", reviewRoutes);  app.use("/api/wishlist", wishlistRoutes);
 // Member 4
+// Member 3
+app.use("/api/orders", orderRoutes);
 app.use("/api/shops", shopRoutes);
 app.use("/api/products", productRoutes);
 /* ===================================================== */
