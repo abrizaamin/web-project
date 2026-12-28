@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import api from "../../api.js";
+import api from "../../lib/api.js";
 
 function formatPKR(n) {
   return `Rs. ${Number(n || 0).toLocaleString("en-PK")}`;
@@ -13,7 +13,7 @@ export default function OrderConfirmationPage() {
   useEffect(() => {
     const ids = (params.get("ids") || "").split(",").filter(Boolean);
     api.get("/orders/mine").then((res) => {
-      const all = res.data?.data || [];
+      const all = res.data || [];
       setOrders(ids.length ? all.filter((o) => ids.includes(o._id)) : all.slice(0, 1));
     });
   }, [params]);

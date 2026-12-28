@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import api from "../../api.js";
+import api from "../../lib/api.js";
 
 function formatPKR(n) {
   return `Rs. ${Number(n || 0).toLocaleString("en-PK")}`;
@@ -11,7 +11,7 @@ export default function AdminOrdersPage() {
 
   const load = () => {
     const q = statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : "";
-    api.get(`/admin/orders${q}`).then((res) => setOrders(res.data?.data || []));
+    api.get(`/admin/orders${q}`).then((res) => setOrders(res.data || []));
   };
 
   useEffect(() => { load(); }, [statusFilter]);

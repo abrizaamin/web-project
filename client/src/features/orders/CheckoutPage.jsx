@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../../api.js"; // adjust to Member 1's Axios client
+import api from "../../lib/api.js"; // adjust to Member 1's Axios client
 import { useAuth } from "../../context/AuthContext.jsx"; // adjust to Member 1's AuthContext
 import { useCart } from "./CartContext.jsx";
 
@@ -36,7 +36,7 @@ export default function CheckoutPage() {
         items: items.map((i) => ({ productId: i.productId, qty: i.qty, variation: i.variation || {} })),
         city: activeAddress?.city || undefined
       })
-      .then((res) => setQuote(res.data?.data || null))
+      .then((res) => setQuote(res.data || null))
       .catch(() => {});
   }, [items, activeAddress?.city]);
 
@@ -44,7 +44,7 @@ export default function CheckoutPage() {
     const val = e.target.value;
     setSelectedIdx(val);
     if (val !== "" && savedAddresses[Number(val)]) {
-      setActiveAddress(savedAddresses[Number(val)]);
+      setActiveAddress({ ...savedAddresses[Number(val)], street: savedAddresses[Number(val)].line1 });
       setShowNewForm(false);
     } else {
       setActiveAddress(null);
@@ -88,7 +88,7 @@ export default function CheckoutPage() {
         giftMessage: giftMessage.trim()
       });
 
-      const created = res.data?.data || [];
+      const created = res.data || [];
       clear();
       const ids = created.map((o) => o._id).join(",");
       navigate(`/order-confirmation?ids=${encodeURIComponent(ids)}`);
@@ -123,7 +123,7 @@ export default function CheckoutPage() {
                 </option>
                 {savedAddresses.map((a, idx) => (
                   <option key={idx} value={idx}>
-                    {a.label || "Saved"} — {a.street}, {a.city} ({a.phone})
+                    {a.label || "Saved"} — {a.line1}, {a.city} ({a.phone})
                   </option>
                 ))}
               </select>

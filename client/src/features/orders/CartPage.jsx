@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import api from "../../api.js"; // adjust to Member 1's Axios client
+import api from "../../lib/api.js"; // adjust to Member 1's Axios client
 import { useCart } from "./CartContext.jsx";
 
 function formatPKR(n) {
@@ -33,7 +33,7 @@ export default function CartPage() {
         }))
       })
       .then((res) => {
-        if (!cancelled) setQuote(res.data?.data || null);
+        if (!cancelled) setQuote(res.data || null);
       })
       .catch((err) => {
         if (!cancelled) setError(err.response?.data?.error?.message || "Could not load cart quote.");
