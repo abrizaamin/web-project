@@ -32,6 +32,7 @@ const AdminChangePassword = adminPage("AdminChangePassword");
 
 // Member 2
 const ProductsPage = lazy(() => import("./features/catalog/ProductsPage.jsx"));
+const ProductPage = lazy(() => import("./features/catalog/ProductPage.jsx"));
 
 // Member 3
 const CartPage = lazy(() => import("./features/orders/CartPage.jsx"));
@@ -51,6 +52,7 @@ export default function App() {
           <Route element={<SiteLayout />}>
             <Route path="/" element={<Home />} />
             <Route path="/products" element={<ProductsPage />} />
+            <Route path="/product/:id" element={<ProductPage />} />
             <Route path="/cart" element={<CartPage />} />
 
             <Route element={<GuestOnly />}>
@@ -80,7 +82,7 @@ export default function App() {
             </Route>
 
             {/* ======= ROUTES: dusre members yahan jodein =======
-                Member 2: /product/:id, /shops, /shop/:id, /wishlist (next)
+                Member 2: /shops, /shop/:id, /wishlist (next)
                 Member 3: /cart, /checkout, /orders, /orders/:id/tracking
                 Member 4: /seller/register, /seller/*
                ================================================== */}

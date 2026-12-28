@@ -3,3 +3,12 @@
 .catalog-results.is-loading { opacity: .5; pointer-events: none; }
 .catalog-pager { display: flex; justify-content: center; align-items: center; gap: .9rem; margin-top: 1.8rem; font-weight: 700; color: var(--maroon); }
 .catalog-pager .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Product page */
+.product-wish-row { margin-top: .6rem; }
+.product-desc { white-space: pre-line; overflow-wrap: anywhere; }
+.sold-by-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.review-text { margin: .5rem 0; }
+.qty-stepper button:disabled { opacity: .4; cursor: not-allowed; }
+#reviews { scroll-margin-top: 100px; }
+.pg-product .custom-notes-box { padding: .9rem 1rem; }
