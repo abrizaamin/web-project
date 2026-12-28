@@ -10,23 +10,15 @@ import { validate } from "../middleware/validate.js";
 import { objectId } from "../utils/validators.js";
 import { ok, notFound, pageParams, escapeRegex } from "../utils/http.js";
 import { visibleProductFilter } from "./visible.js";
+import { CARD_FIELDS, CARD_SHOP, cardsInOrder } from "./cards.js";
 import { SORTS, productQuery, buildProductFilter, relevanceScore, similarityScore } from "./product-search.js";
 
 const router = Router();
 const idParams = z.object({ id: objectId });
 
-// Never send the whole shop: it also holds the seller's CNIC and bank details
-const CARD_FIELDS = "title price stock soldCount images category subCategory shop readyInDays isBakingItem ratingAvg ratingCount variations createdAt";
-const CARD_SHOP = { path: "shop", select: "name slug city logo" };
+// Only public shop fields (never CNIC or bank details)
 const DETAIL_SHOP = { path: "shop", select: "name slug city logo description socialLinks deliveryCities defaultDeliveryFee" };
 const MAX_RANKED = 500; // search ranks at most this many matches
-
-/* Load cards in the same order as the ids */
-async function cardsInOrder(ids) {
-  const items = await Product.find({ _id: { $in: ids } }).select(CARD_FIELDS).populate(CARD_SHOP).lean();
-  const byId = new Map(items.map((p) => [String(p._id), p]));
-  return ids.map((id) => byId.get(String(id))).filter(Boolean);
-}
 
 /* GET /api/products?q=&category=&sub=&shop=&min=&max=&city=&rating=&stock=1&sort=&page=1&limit=12
    -> { items, total, page, pages, limit }
