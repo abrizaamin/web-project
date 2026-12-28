@@ -1,0 +1,38 @@
+/* catalog.css - Small extras for Member 2's pages (the main look is in styles/features.css and products.css) */
+.catalog-results { transition: opacity .15s ease; }
+.catalog-results.is-loading { opacity: .5; pointer-events: none; }
+.catalog-pager { display: flex; justify-content: center; align-items: center; gap: .9rem; margin-top: 1.8rem; font-weight: 700; color: var(--maroon); }
+.catalog-pager .btn:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Product page */
+.product-wish-row { margin-top: .6rem; }
+.product-desc { white-space: pre-line; overflow-wrap: anywhere; }
+.sold-by-links { display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
+.review-text { margin: .5rem 0; }
+.qty-stepper button:disabled { opacity: .4; cursor: not-allowed; }
+#reviews { scroll-margin-top: 100px; }
+.pg-product .custom-notes-box { padding: .9rem 1rem; }
+
+/* Shops and wishlist */
+.shop-search { max-width: 360px; margin: 0 auto 1.2rem; }
+.shop-search .input { width: 100%; }
+.shop-card-rating { font-size: .85rem; margin-bottom: .5rem; }
+.shop-visit { display: block; text-align: center; text-decoration: none; }
+.shop-rating { margin: .4rem 0; }
+.wishlist-page { padding-bottom: 3rem; }
+.wishlist-page h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin-bottom: .2rem; }
+.wishlist-page header p { margin: 0; }
+
+/* Admin: categories and reviews */
+.pg-admin .admin-card h2 { font-size: 1.4rem; margin-top: 0; }
+.pg-admin .admin-card h3 { font-size: 1.1rem; margin: 1.4rem 0 .6rem; }
+.sub-list { list-style: none; padding: 0; margin: 0 0 .5rem; display: grid; gap: .5rem; }
+.sub-row { display: flex; gap: .5rem; align-items: center; max-width: 560px; }
+.sub-row .input { flex: 1; min-width: 0; padding: .45rem .7rem; }
+.sub-row .sub-emoji { flex: 0 0 64px; text-align: center; }
+.sub-row .btn { flex-shrink: 0; }
+.sub-row .btn:disabled { opacity: .45; cursor: not-allowed; }
+.review-cell { max-width: 340px; min-width: 200px; white-space: pre-line; overflow-wrap: anywhere; }
+.row-actions .btn-danger, .sub-row .btn-danger { background: #fff; }
+.row-actions .btn-danger:hover, .sub-row .btn-danger:hover { background: #fbe9e7; }
+.date-cell { white-space: nowrap; }

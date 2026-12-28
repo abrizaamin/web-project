@@ -13,10 +13,11 @@ export const ADMIN_NAV = [
   ["/admin/buyers", "👥 Buyers"],
   ["/admin/sellers", "🪪 Sellers"],
   ["/admin/orders", "📦 Orders"],
+  ["/admin/categories", "🗂️ Categories"],
+  ["/admin/reviews", "⭐ Reviews"],
   ["/admin/payments", "💳 Payments"],
   ["/admin/emails", "✉️ Email outbox"],
   ["/admin/settings", "⚙️ Settings"]
-  // Member 2: ["/admin/reviews", "⭐ Reviews"], ["/admin/categories", "🗂️ Categories"]
   // Member 3: ["/admin/orders", "📦 Orders"]
   // Member 4: ["/admin/shops", "🏪 Shops"], ["/admin/products", "🧶 Products"]
 ];

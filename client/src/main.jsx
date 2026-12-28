@@ -22,7 +22,7 @@ import "./styles/seller.css";
 import "./styles/admin.css";
 import "./styles/features.css";
 import "./styles/member1.css";
-// motion.css / animations: PDF ke mutabiq sab se aakhir mein port karenge
+import "./styles/motion.css"; // animations (last on purpose). The React part is features/motion/MotionEffects.jsx
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

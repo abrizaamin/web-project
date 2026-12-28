@@ -7,6 +7,8 @@ import { SiteLayout } from "./components/Layout.jsx";
 import { RequireAuth, RequireAdmin, GuestOnly } from "./components/Guards.jsx";
 import { Loading } from "./components/Feedback.jsx";
 import { CartProvider } from "./features/orders/CartContext.jsx";
+import { WishlistProvider } from "./features/catalog/WishlistContext.jsx";
+import MotionEffects from "./features/motion/MotionEffects.jsx";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
@@ -29,6 +31,16 @@ const AdminEmails = adminPage("AdminEmails");
 const AdminSettings = adminPage("AdminSettings");
 const AdminChangePassword = adminPage("AdminChangePassword");
 
+// Member 2
+const ProductsPage = lazy(() => import("./features/catalog/ProductsPage.jsx"));
+const ProductPage = lazy(() => import("./features/catalog/ProductPage.jsx"));
+const ShopsPage = lazy(() => import("./features/catalog/ShopsPage.jsx"));
+const ShopPage = lazy(() => import("./features/catalog/ShopPage.jsx"));
+const WishlistPage = lazy(() => import("./features/catalog/WishlistPage.jsx"));
+const GiftPlannerPage = lazy(() => import("./features/planner/GiftPlannerPage.jsx"));
+const AdminCategoriesPage = lazy(() => import("./features/catalog/AdminCategoriesPage.jsx"));
+const AdminReviewsPage = lazy(() => import("./features/catalog/AdminReviewsPage.jsx"));
+
 // Member 3
 const CartPage = lazy(() => import("./features/orders/CartPage.jsx"));
 const CheckoutPage = lazy(() => import("./features/orders/CheckoutPage.jsx"));
@@ -40,11 +52,18 @@ const AdminOrdersPage = lazy(() => import("./features/orders/AdminOrdersPage.jsx
 export default function App() {
   return (
     <CartProvider>
+    <WishlistProvider>
+      <MotionEffects />
       <Suspense fallback={<Loading />}>
         <Routes>
           {/* ---------- Public site (navbar + footer) ---------- */}
           <Route element={<SiteLayout />}>
             <Route path="/" element={<Home />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/product/:id" element={<ProductPage />} />
+            <Route path="/shops" element={<ShopsPage />} />
+            <Route path="/shop/:id" element={<ShopPage />} />
+            <Route path="/gift-planner" element={<GiftPlannerPage />} />
             <Route path="/cart" element={<CartPage />} />
 
             <Route element={<GuestOnly />}>
@@ -58,8 +77,9 @@ export default function App() {
               <Route path="/notifications" element={<NotificationsPage />} />
             </Route>
 
-            {/* Sirf buyer (Member 3) */}
+            {/* Sirf buyer (Member 2 + 3) */}
             <Route element={<RequireAuth roles={["buyer"]} />}>
+              <Route path="/wishlist" element={<WishlistPage />} />
               <Route path="/checkout" element={<CheckoutPage />} />
               <Route path="/order-confirmation" element={<OrderConfirmationPage />} />
               <Route path="/orders" element={<OrdersPage />} />
@@ -74,9 +94,8 @@ export default function App() {
             </Route>
 
             {/* ======= ROUTES: dusre members yahan jodein =======
-                Member 2: /products?category=..., /wishlist, reviews
                 Member 3: /cart, /checkout, /orders, /orders/:id/tracking
-                Member 4: /shops, /shop/:id, /product/:id, /seller/register, /seller/*
+                Member 4: /seller/register, /seller/*
                ================================================== */}
 
             <Route path="*" element={<NotFound />} />
@@ -95,11 +114,14 @@ export default function App() {
               <Route path="/admin/settings" element={<AdminSettings />} />
               <Route path="/admin/notifications" element={<NotificationsPage />} />
               <Route path="/admin/change-password" element={<AdminChangePassword />} />
-              {/* Member 2/3/4 ke admin pages yahan */}
+              <Route path="/admin/categories" element={<AdminCategoriesPage />} />
+              <Route path="/admin/reviews" element={<AdminReviewsPage />} />
+              {/* Member 4 ke admin pages yahan: /admin/shops, /admin/products */}
             </Route>
           </Route>
         </Routes>
       </Suspense>
+    </WishlistProvider>
     </CartProvider>
   );
 }

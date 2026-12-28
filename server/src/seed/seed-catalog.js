@@ -1,4 +1,4 @@
-/* seed-catalog.js - Categories + demo shops and products:  npm run seed:catalog   (owner: Member 2)
+/* seed-catalog.js - Categories + demo shops, products and reviews:  npm run seed:catalog   (owner: Member 2)
    Run "npm run seed" first (accounts). Safe to run again: anything that already exists is skipped.
    Demo makers log in with SEED_DEMO_PASSWORD from .env. Legacy data: old/js/data.js */
 import env, { isProd } from "../config/env.js";
@@ -7,8 +7,10 @@ import { hashPassword } from "../auth/password.js";
 import { password as passwordRule } from "../utils/validators.js";
 import Category from "../models/Category.js";
 import Product from "../models/Product.js";
+import Review from "../models/Review.js";
 import Shop from "../models/Shop.js";
 import User from "../models/User.js";
+import { refreshProductRating } from "../reviews/review.service.js";
 
 const COMMON_FIELDS = ["Material", "Size / Dimensions", "Weight", "Care Instructions", "Customization Available", "Gift Wrap & Packaging"];
 const sub = (slug, name, emoji) => ({ slug, name, emoji });
@@ -81,6 +83,17 @@ const SHOPS = [
     ] }
 ];
 
+/* Demo reviews. The reviewers are demo buyers without a password, so nobody can log in as them */
+const REVIEWS = [
+  { name: "Ayesha Khan", product: "Crochet Sunflower Bouquet", rating: 5, date: "2026-03-02", text: "Bilkul real sunflowers jaise lagte hain. Packing bhi bohat pyari thi!" },
+  { name: "Hira Shah", product: "Crochet Sunflower Bouquet", rating: 4, date: "2026-04-11", text: "Beautiful bouquet, delivery thori late thi lekin quality zabardast." },
+  { name: "Usman Ali", product: "Chocolate Truffle Cake", rating: 5, date: "2026-05-20", text: "Rich and moist. Birthday par sab ne pasand kiya." },
+  { name: "Maham Raza", product: "Vanilla Bloom Soy Candle", rating: 5, date: "2026-02-14", text: "Vanilla scent itni soft hai, poora kamra mehak jata hai." },
+  { name: "Zara Tariq", product: "Crochet Bear Keychain", rating: 4, date: "2026-06-01", text: "Cute keychain, size thora chota hai lekin adorable." },
+  { name: "Bilal Hassan", product: "Pipe Cleaner Rose Bouquet", rating: 5, date: "2026-06-18", text: "Anniversary gift ke liye perfect tha." },
+  { name: "Sana Malik", product: "Cozy Night Gift Basket", rating: 4, date: "2026-07-09", text: "Ammi ko bohat pasand aaya, chocolates fresh thin." }
+];
+
 async function seedCategories() {
   for (const [i, c] of CATEGORIES.entries()) {
     if (await Category.exists({ slug: c.slug })) {
@@ -130,6 +143,22 @@ async function seedShops() {
   }
 }
 
+async function seedReviews() {
+  let added = 0;
+  for (const r of REVIEWS) {
+    const product = await Product.findOne({ title: r.product }).select("_id");
+    if (!product) continue;
+    const email = `${r.name.toLowerCase().replace(/\s+/g, "-")}@demo.whimsypotli.pk`;
+    const user = await User.findOne({ email }) || await User.create({ email, name: r.name, role: "buyer" });
+    if (!(await Review.exists({ product: product._id, user: user._id }))) {
+      await Review.create({ product: product._id, user: user._id, rating: r.rating, text: r.text, createdAt: new Date(r.date) });
+      added += 1;
+    }
+    await refreshProductRating(product._id);
+  }
+  console.log(added ? `   + ${added} reviews` : "   = reviews (already there, skipped)");
+}
+
 async function main() {
   if (isProd && !process.argv.includes("--force")) {
     console.error("❌ On the production database this only runs with:  npm run seed:catalog -- --force");
@@ -144,6 +173,8 @@ async function main() {
   await seedCategories();
   console.log("🌱 Seeding demo shops and products...");
   await seedShops();
+  console.log("🌱 Seeding demo reviews...");
+  await seedReviews();
   console.log("✅ Done.");
   await disconnectDB();
 }
