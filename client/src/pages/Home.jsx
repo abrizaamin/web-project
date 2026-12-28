@@ -1,6 +1,5 @@
 /* Home.jsx - Home page (owner: Member 2): search, categories, best sellers, featured shops, top rated, recently viewed.
-   Legacy: old/index.html + old/js/home.js.
-   The AI Gift Planner button opens /gift-planner (that page is part of Phase 3). */
+   Legacy: old/index.html + old/js/home.js. */
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api, { getErrorMessage } from "../lib/api.js";
@@ -23,7 +22,7 @@ function Hero() {
     <section className="hero-card">
       <div className="hero-copy">
         <span className="hero-handwriting">Handcrafted across Pakistan ✨</span>
-        <h1>Handmade with Heart, Delivered with Care</h1>
+        <h1>Handmade with <span className="text-shimmer">Heart</span>, Delivered with Care</h1>
         <p className="hero-lead">Discover small-batch crochet bouquets, poured candles, custom Lahore cakes, paintings, pipe-cleaner blooms, and curated gift baskets.</p>
         <div className="hero-actions">
           <Link to="/products" className="btn-explore-pill">Explore All Products</Link>
@@ -48,6 +47,17 @@ function Hero() {
         </div>
       </div>
     </section>
+  );
+}
+
+const TICKER = ["Made by hand in Pakistan", "Cash on Delivery", "Verified makers", "Custom gift notes", "Fresh bakes in Lahore", "AI Gift Planner", "Support small shops"];
+
+/* Moving strip under the banner. The list is there twice, so the loop has no gap. */
+function Ticker() {
+  return (
+    <div className="ticker" aria-hidden="true">
+      <div className="ticker-track">{[...TICKER, ...TICKER].map((text, i) => <span key={i}><b>✦</b>{text}</span>)}</div>
+    </div>
   );
 }
 
@@ -132,6 +142,7 @@ export default function Home() {
     <Page scope="pg-home">
       <main className="home-page">
         <Hero />
+        <Ticker />
 
         {categories.length ? (
           <Section kicker="Browse by Craft" title="Shop by Category" link={{ to: "/products", label: "View full catalog" }}>

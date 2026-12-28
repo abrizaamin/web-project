@@ -8,6 +8,7 @@ import { RequireAuth, RequireAdmin, GuestOnly } from "./components/Guards.jsx";
 import { Loading } from "./components/Feedback.jsx";
 import { CartProvider } from "./features/orders/CartContext.jsx";
 import { WishlistProvider } from "./features/catalog/WishlistContext.jsx";
+import MotionEffects from "./features/motion/MotionEffects.jsx";
 
 const Home = lazy(() => import("./pages/Home.jsx"));
 const NotFound = lazy(() => import("./pages/NotFound.jsx"));
@@ -50,6 +51,7 @@ export default function App() {
   return (
     <CartProvider>
     <WishlistProvider>
+      <MotionEffects />
       <Suspense fallback={<Loading />}>
         <Routes>
           {/* ---------- Public site (navbar + footer) ---------- */}
