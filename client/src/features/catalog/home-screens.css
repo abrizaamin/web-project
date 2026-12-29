@@ -1,0 +1,65 @@
+/* home-screens.css - The home page on tablets, phones and laptops (Home.jsx) */
+.pg-home .hero-copy h1 { text-wrap: balance; } /* no single word alone on the last line */
+.pg-home .home-page { padding-bottom: 1rem; }
+.pg-home .section-heading-row > div { min-width: 0; }
+.pg-home .section-link { flex-shrink: 0; white-space: nowrap; }
+
+/* Every row of 4 products / 3 shops is complete, nobody is left alone in a new row */
+@media (min-width: 701px) {
+  .pg-home .wp-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pg-home .featured-shops-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* Tablets: the 4 photos in the banner sit in one line, cards are a bit smaller */
+@media (min-width: 701px) and (max-width: 900px) {
+  .pg-home .potli-collage { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pg-home .hero-card { gap: 1.4rem; }
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .pg-home .wp-grid, .pg-home .featured-shops-grid { gap: .8rem; }
+  .pg-home .wp-card { padding: .65rem; }
+  .pg-home .wp-card .p2-card-title { font-size: .95rem; line-height: 1.25; }
+  .pg-home .wp-card .stars { font-size: .85rem; letter-spacing: 0; }
+  .pg-home .wp-card .p2-card-footer-row { flex-wrap: wrap; gap: .3rem; }
+  .pg-home .wp-card-badge { top: 1rem; left: 1rem; font-size: .68rem; padding: .15rem .5rem; }
+  .pg-home .wish-btn { top: .95rem; right: .95rem; width: 34px; height: 34px; }
+}
+
+@media (max-width: 700px) {
+  .pg-home .home-page { padding: .9rem 1rem 1rem; }
+
+  /* Banner: short, so the categories start on the first screen. The photos are hidden: the same categories are right below */
+  .pg-home .hero-card { padding: 1.4rem 1.1rem; margin-bottom: 0; border-radius: 24px; }
+  .pg-home .hero-visual { display: none; }
+  .pg-home .hero-handwriting { font-size: 1.3rem; }
+  .pg-home .hero-copy h1 { font-size: clamp(1.7rem, 8.4vw, 2.3rem); margin-bottom: .6rem; }
+  .pg-home .hero-lead { font-size: .96rem; line-height: 1.5; margin-bottom: 1.1rem; }
+  .pg-home .hero-actions { display: grid; gap: .6rem; }
+  .pg-home .btn-explore-pill, .pg-home .btn-planner-pill { width: 100%; padding: .75rem 1rem; }
+  .pg-home .home-search { margin-top: .9rem; max-width: none; }
+  .pg-home .home-search button { padding: .55rem 1rem; }
+  .pg-home .home-search input { font-size: 16px; padding-right: .2rem; text-overflow: ellipsis; }
+
+  /* Small labels stay in one line, swipe to see the rest */
+  .pg-home .popular-searches, .pg-home .hero-highlights { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -1.1rem; padding-inline: 1.1rem; }
+  .pg-home .popular-searches::-webkit-scrollbar, .pg-home .hero-highlights::-webkit-scrollbar { display: none; }
+  .pg-home .popular-searches > *, .pg-home .hero-highlights > * { flex-shrink: 0; white-space: nowrap; }
+  .pg-home .hero-highlights { margin-top: .8rem; }
+
+  /* Section titles: title left, link right */
+  .pg-home .home-section { margin-top: 2.1rem; }
+  .pg-home .section-heading-row { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: .7rem; margin-bottom: 1rem; }
+  .pg-home .home-section h2 { font-size: clamp(1.3rem, 6.4vw, 1.6rem); }
+  .pg-home .section-link { font-size: .88rem; }
+  .pg-home .section-link .long { display: none; }
+
+  .pg-home .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .pg-home .cat-card { aspect-ratio: 4 / 3; min-height: 0; padding: .8rem; border-radius: 18px; }
+  .pg-home .cat-card .cat-name { font-size: 1rem; }
+
+  /* Shops: swipe sideways instead of one very tall list */
+  .pg-home .featured-shops-grid { display: flex; gap: .7rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 1rem; scrollbar-width: none; margin-inline: -1rem; padding: .2rem 1rem 1rem; }
+  .pg-home .featured-shops-grid::-webkit-scrollbar { display: none; }
+  .pg-home .p2-shop-card { flex: 0 0 min(78%, 300px); scroll-snap-align: start; padding: 1rem; }
+}
+@media (min-width: 701px) { .pg-home .section-link .short { display: none; } }

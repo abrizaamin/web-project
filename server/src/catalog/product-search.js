@@ -2,6 +2,7 @@
    Legacy: old/js/featured-products.js (relevance + filters), getSimilarProducts in old/js/core.js */
 import { z } from "zod";
 import Category, { SLUG_PATTERN } from "../models/Category.js";
+import Product from "../models/Product.js";
 import Shop from "../models/Shop.js";
 import { objectId } from "../utils/validators.js";
 import { escapeRegex } from "../utils/http.js";
@@ -16,10 +17,15 @@ const rupees = z.string().regex(/^\d{1,7}$/).transform(Number);
 export const SORTS = {
   newest: { createdAt: -1, _id: -1 },
   "best-selling": { soldCount: -1, _id: -1 },
-  "top-rated": { ratingAvg: -1, ratingCount: -1, _id: -1 },
+  "top-rated": { ratingAvg: -1, ratingCount: -1, _id: -1 }, // the route orders this one with ratingScore()
   "price-asc": { price: 1, _id: -1 },
   "price-desc": { price: -1, _id: -1 }
 };
+
+/* Special lists. A sort only changes the ORDER, a list also decides WHICH products are in it. */
+export const LIST_SIZE = 8; // best sellers and new arrivals
+export const TOP_RATED_MIN = 4;
+export const LIST_SORT = { "best-sellers": "best-selling", "top-rated": "top-rated", "new-arrivals": "newest" }; // the order each list starts with
 
 export const productQuery = z.object({
   q: z.string().trim().max(200).transform((s) => s.slice(0, 60)).catch(""),
@@ -31,6 +37,7 @@ export const productQuery = z.object({
   city: optional(z.string().trim().min(2).max(40)),
   rating: optional(z.string().regex(/^[1-5]$/).transform(Number)),
   stock: optional(z.literal("1")),
+  list: optional(z.enum(Object.keys(LIST_SORT))),
   sort: z.enum(["relevance", ...Object.keys(SORTS)]).catch("relevance")
 });
 
@@ -85,9 +92,27 @@ async function deliveryCondition(city) {
     : { ...condition, isBakingItem: { $ne: true } };
 }
 
+/* Fair rating order: one single 5-star review should not beat 100 reviews with 4.9.
+   We add 3 imaginary 4-star reviews to every product, so a few reviews count less than many. No reviews = last. */
+export function ratingScore({ ratingAvg = 0, ratingCount = 0 }) {
+  return ratingCount ? (ratingAvg * ratingCount + 4 * 3) / (ratingCount + 3) : 0;
+}
+
+/* best-sellers: the 8 products sold most (never one with 0 sales)
+   new-arrivals: the 8 products added last
+   top-rated:    rated 4 stars or more by at least one buyer */
+async function listCondition(list, visible) {
+  if (list === "top-rated") return { ratingAvg: { $gte: TOP_RATED_MIN }, ratingCount: { $gte: 1 } };
+  const allowed = list === "best-sellers" ? { ...visible, soldCount: { $gte: 1 } } : visible;
+  const top = await Product.find(allowed).sort(SORTS[LIST_SORT[list]]).limit(LIST_SIZE).select("_id").lean();
+  return { _id: { $in: top.map((p) => p._id) } };
+}
+
 /* All filters together. Returns { filter, lookups } */
 export async function buildProductFilter(f) {
-  const and = [await visibleProductFilter()];
+  const visible = await visibleProductFilter();
+  const and = [visible];
+  if (f.list) and.push(await listCondition(f.list, visible));
   if (f.category) and.push({ category: f.category });
   if (f.sub) and.push({ subCategory: f.sub });
   if (f.shop) and.push({ shop: f.shop });

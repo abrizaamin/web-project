@@ -45,10 +45,11 @@ Query for `GET /` (all optional; a wrong value is ignored):
 | `city` | delivers to this city |
 | `rating` | 1 to 5, "this rating and above" |
 | `stock` | `1` = in stock only |
+| `list` | `best-sellers` = the 8 most sold products, `new-arrivals` = the 8 newest, `top-rated` = 4 stars or more. Works together with the other filters |
 | `sort` | `relevance`, `newest`, `best-selling`, `top-rated`, `price-asc`, `price-desc` |
 | `page`, `limit` | default 1 and 12, limit up to 48 |
 
-Best sellers: `/api/products?sort=best-selling&limit=4`
+Best sellers on the home page: `/api/products?list=best-sellers&limit=4`. (`sort` only changes the order; `list` decides which products are shown.)
 
 **Delivery rule:** baked items (`isBakingItem`) go to Lahore only. Other items go to the cities in the shop's `deliveryCities`. A shop with no cities listed delivers everywhere at `defaultDeliveryFee`.
 
