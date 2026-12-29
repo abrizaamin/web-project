@@ -4,6 +4,33 @@
 .catalog-pager { display: flex; justify-content: center; align-items: center; gap: .9rem; margin-top: 1.8rem; font-weight: 700; color: var(--maroon); }
 .catalog-pager .btn:disabled { opacity: .45; cursor: not-allowed; }
 
+/* Prices line up at the bottom, also when one name needs 2 lines */
+.wp-card .p2-card-link { flex: 1; }
+.wp-card .p2-card-footer-row { margin-top: auto; }
+
+/* Home: category photos never get wider than their column */
+.cat-grid > .cat-card { width: 100%; min-width: 0; }
+
+/* Phones: category buttons in one line you can swipe, and 2 smaller product cards in a row on every page */
+@media (max-width: 700px) {
+  .pg-products .quick-pills { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem .7rem; padding: 0 1rem .2rem; scrollbar-width: none; }
+  .pg-products .quick-pills::-webkit-scrollbar { display: none; }
+  .pg-products .quick-pills > * { flex-shrink: 0; }
+  .pg-products .catalog-shell { padding: 1.1rem 1rem 3rem; }
+  .wp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .wp-card { padding: .55rem; }
+  .wp-card .p2-thumb-wrap { aspect-ratio: 1; }
+  .wp-card .p2-card-title { font-size: .95rem; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .wp-card .p2-card-link { gap: .28rem; }
+  .wp-card .p2-card-meta, .wp-card .p2-card-seller { font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wp-card .stars { font-size: .85rem; letter-spacing: 0; }
+  .wp-card .p2-card-footer-row { flex-wrap: wrap; gap: .3rem; }
+  .wp-card .badge-stock { font-size: .7rem; padding: .15rem .5rem; }
+  .wp-card .wish-btn { top: .85rem; right: .85rem; width: 36px; height: 36px; }
+  .wp-card .wp-card-badge { top: .95rem; left: .95rem; font-size: .68rem; padding: .15rem .5rem; }
+  .wp-card-actions .btn { flex: 1 1 100%; padding: .5rem; font-size: .84rem; }
+}
+
 /* Product page */
 .product-wish-row { margin-top: .6rem; }
 .product-desc { white-space: pre-line; overflow-wrap: anywhere; }

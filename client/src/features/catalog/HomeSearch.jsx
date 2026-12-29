@@ -62,7 +62,7 @@ export default function HomeSearch() {
     <div className="home-search" ref={box} onBlur={onBlur}>
       <form role="search" onSubmit={submit} autoComplete="off">
         <label htmlFor="homeSearch" className="visually-hidden">Search handmade products</label>
-        <input type="search" id="homeSearch" maxLength="60" placeholder="Search crochet, candles, cakes, shops..." value={text}
+        <input type="search" id="homeSearch" maxLength="60" placeholder="Search gifts, shops..." value={text}
           role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="homeSuggest"
           aria-activedescendant={open && active >= 0 ? `suggest-${active}` : undefined}
           onChange={(e) => setText(e.target.value)} onKeyDown={onKeyDown} onFocus={() => setOpen(options.length > 0)} />

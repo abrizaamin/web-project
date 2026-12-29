@@ -9,6 +9,7 @@ import HomeSearch from "../features/catalog/HomeSearch.jsx";
 import ProductCard, { ProductImage, ShopLogo } from "../features/catalog/ProductCard.jsx";
 import { getRecentlyViewed } from "../features/catalog/links.js";
 import { useCategories } from "../features/catalog/useCategories.js";
+import "../features/catalog/home-screens.css";
 
 const TILES = [
   { slug: "crochet", name: "Crochet", note: "Everlasting blooms", image: "/images/Crochet.jpeg", tone: "tile-rose" },
@@ -66,7 +67,7 @@ function Section({ kicker, title, link, children }) {
     <section className="home-section">
       <div className="section-heading-row">
         <div><span className="section-kicker">{kicker}</span><h2>{title}</h2></div>
-        {link ? <Link to={link.to} className="section-link">{link.label} →</Link> : null}
+        {link ? <Link to={link.to} aria-label={link.label} className="section-link"><span className="long">{link.label}</span><span className="short" aria-hidden="true">See all</span> →</Link> : null}
       </div>
       {children}
     </section>
@@ -123,7 +124,8 @@ export default function Home() {
       setData({
         best: best.data.items,
         shops: shops.data,
-        top: top.data.items.filter((p) => !bestIds.includes(p._id)).slice(0, 4) // not the same products twice
+        // First the ones that are not best sellers too. Fill up with those only when there are fewer than 4
+        top: [...top.data.items.filter((p) => !bestIds.includes(p._id)), ...top.data.items.filter((p) => bestIds.includes(p._id))].slice(0, 4)
       });
     } catch (err) {
       setError(getErrorMessage(err, "Could not load the home page."));

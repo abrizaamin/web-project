@@ -23,7 +23,7 @@ const MAX_RANKED = 500; // search ranks at most this many matches
 /* GET /api/products?q=&category=&sub=&shop=&min=&max=&city=&rating=&stock=1&list=&sort=&page=1&limit=12
    -> { items, total, page, pages, limit }
    sort: relevance | newest | best-selling | top-rated | price-asc | price-desc
-   list: best-sellers (the 8 most sold) | top-rated (4 stars or more)
+   list: best-sellers (the 8 most sold) | new-arrivals (the 8 newest) | top-rated (4 stars or more)
    Best sellers on the home page:  /api/products?list=best-sellers&limit=4 */
 router.get("/", validate({ query: productQuery }), async (req, res) => {
   const filters = req.valid.query;

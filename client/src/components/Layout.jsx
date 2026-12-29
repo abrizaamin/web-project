@@ -79,7 +79,7 @@ function Drawer({ open, onClose, onLogout }) {
           <ul className="drawer-list drawer-links">
             <li><Link to="/products">🛍️ All products</Link></li>
             <li><Link to="/products?list=best-sellers">🔥 Best sellers</Link></li>
-            <li><Link to="/products?sort=newest">✨ New arrivals</Link></li>
+            <li><Link to="/products?list=new-arrivals">✨ New arrivals</Link></li>
             <li><Link to="/shops">🏪 All makers</Link></li>
           </ul>
           <h3 className="drawer-title">Your account</h3>

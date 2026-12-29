@@ -267,13 +267,15 @@
 .nav-mobile-icons { display: none; gap: 6px; align-items: center; }
 .nav-mobile-icons a { text-decoration: none; font-size: 1.3rem; padding: 6px 8px; border-radius: 12px; background: #fff; }
 .nav-toggle { display: none !important; }
-@media (max-width: 760px) {
+.logo-text { white-space: nowrap; }
+@media (max-width: 1150px) {
   .nav-links, .nav-links.open { display: none !important; }
   .nav-mobile-icons { display: flex; }
   .drawer-btn-label { display: none; }
   .drawer-btn { padding: 9px 11px; }
   .logo-text small { display: none; }
   .logo-img { height: 40px; }
+  .navbar .logo { font-size: clamp(1.02rem, 5vw, 1.6rem); }
 }
 
 /* ---------- Drawer ---------- */

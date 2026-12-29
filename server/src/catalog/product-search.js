@@ -23,9 +23,9 @@ export const SORTS = {
 };
 
 /* Special lists. A sort only changes the ORDER, a list also decides WHICH products are in it. */
-export const BEST_SELLERS_SIZE = 8;
+export const LIST_SIZE = 8; // best sellers and new arrivals
 export const TOP_RATED_MIN = 4;
-export const LIST_SORT = { "best-sellers": "best-selling", "top-rated": "top-rated" }; // the order each list starts with
+export const LIST_SORT = { "best-sellers": "best-selling", "top-rated": "top-rated", "new-arrivals": "newest" }; // the order each list starts with
 
 export const productQuery = z.object({
   q: z.string().trim().max(200).transform((s) => s.slice(0, 60)).catch(""),
@@ -99,11 +99,12 @@ export function ratingScore({ ratingAvg = 0, ratingCount = 0 }) {
 }
 
 /* best-sellers: the 8 products sold most (never one with 0 sales)
+   new-arrivals: the 8 products added last
    top-rated:    rated 4 stars or more by at least one buyer */
 async function listCondition(list, visible) {
   if (list === "top-rated") return { ratingAvg: { $gte: TOP_RATED_MIN }, ratingCount: { $gte: 1 } };
-  const top = await Product.find({ ...visible, soldCount: { $gte: 1 } })
-    .sort(SORTS["best-selling"]).limit(BEST_SELLERS_SIZE).select("_id").lean();
+  const allowed = list === "best-sellers" ? { ...visible, soldCount: { $gte: 1 } } : visible;
+  const top = await Product.find(allowed).sort(SORTS[LIST_SORT[list]]).limit(LIST_SIZE).select("_id").lean();
   return { _id: { $in: top.map((p) => p._id) } };
 }
 
