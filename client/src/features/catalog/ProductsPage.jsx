@@ -9,13 +9,18 @@ import { Page } from "../../components/Layout.jsx";
 import ProductCard from "./ProductCard.jsx";
 import { useCategories } from "./useCategories.js";
 
-const FILTERS = ["q", "category", "sub", "shop", "min", "max", "city", "rating", "stock", "sort"];
+const FILTERS = ["q", "category", "sub", "shop", "min", "max", "city", "rating", "stock", "list", "sort"];
 const CITIES = ["Lahore", "Karachi", "Islamabad", "Faisalabad", "Multan"];
 const SORT_OPTIONS = [
   ["relevance", "Recommended"], ["best-selling", "Best Selling"], ["top-rated", "Top Rated"],
   ["newest", "Newest"], ["price-asc", "Price: Low to High"], ["price-desc", "Price: High to Low"]
 ];
-const SORT_HEADINGS = { "best-selling": "Best Sellers", newest: "New Arrivals", "top-rated": "Top Rated" };
+const SORT_HEADINGS = { newest: "New Arrivals" };
+/* Special lists: the server picks the products, "sort" is the order they start with */
+const LISTS = {
+  "best-sellers": { title: "Best Sellers", kicker: "Our most sold handmade products", sort: "best-selling" },
+  "top-rated": { title: "Top Rated Picks", kicker: "Rated 4★ and above by buyers", sort: "top-rated" }
+};
 const PAGE_SIZE = 12;
 
 /* Text box that waits until you stop typing, so we don't call the server for every letter */
@@ -51,7 +56,9 @@ export default function ProductsPage() {
   const [showFilters, setShowFilters] = useState(false); // phones only
 
   const f = Object.fromEntries(FILTERS.map((k) => [k, params.get(k) || ""]));
-  const sort = f.sort || "relevance";
+  const list = LISTS[f.list] || null;
+  const defaultSort = list ? list.sort : "relevance";
+  const sort = f.sort || defaultSort;
   const page = Math.max(1, parseInt(params.get("page"), 10) || 1);
   const category = f.category ? categoryOf(f.category) : null;
   const subCategories = category ? category.subCategories : [];
@@ -79,7 +86,7 @@ export default function ProductsPage() {
   useEffect(() => {
     let alive = true;
     api.get("/shops").then(({ data }) => { if (alive) setShops(data); }).catch(() => {});
-    api.get("/products", { params: { sort: "best-selling", limit: 3 } })
+    api.get("/products", { params: { list: "best-sellers", limit: 3 } })
       .then(({ data }) => { if (alive) setTopIds(data.items.map((p) => p._id)); }).catch(() => {});
     return () => { alive = false; };
   }, []);
@@ -103,11 +110,12 @@ export default function ProductsPage() {
   }, [query, retry]);
 
   /* ---------- Text on the page ---------- */
-  const heading = f.q ? `Results for “${f.q}”` : category ? category.name : SORT_HEADINGS[sort] || "All Products";
+  const heading = f.q ? `Results for “${f.q}”` : list ? list.title : category ? category.name : SORT_HEADINGS[sort] || "All Products";
   useTitle(heading);
 
   const nameOf = (list, slug) => (list.find((x) => x.slug === slug) || { name: slug }).name;
   const chips = [
+    list && ["list", list.title],
     f.q && ["q", `Search: ${f.q}`],
     f.category && ["category", category.name],
     f.sub && ["sub", nameOf(subCategories, f.sub)],
@@ -128,7 +136,7 @@ export default function ProductsPage() {
           <div className="banner-left" aria-hidden="true"></div>
           <div className="banner-center">
             <h1>{heading}</h1>
-            <span className="catalog-kicker">All Handmade Treasures</span>
+            <span className="catalog-kicker">{list ? list.kicker : "All Handmade Treasures"}</span>
           </div>
           <div className="banner-right"><p className="catalog-count" aria-live="polite">{countText}</p></div>
         </header>
@@ -210,7 +218,7 @@ export default function ProductsPage() {
 
               <div className="field-block">
                 <label htmlFor="fSort">Sort By</label>
-                <select id="fSort" value={sort} onChange={(e) => change({ sort: e.target.value === "relevance" ? "" : e.target.value })}>
+                <select id="fSort" value={sort} onChange={(e) => change({ sort: e.target.value === defaultSort ? "" : e.target.value })}>
                   {SORT_OPTIONS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
               </div>

@@ -11,7 +11,7 @@ import { objectId } from "../utils/validators.js";
 import { ok, notFound, pageParams, escapeRegex } from "../utils/http.js";
 import { visibleProductFilter } from "./visible.js";
 import { CARD_FIELDS, CARD_SHOP, cardsInOrder } from "./cards.js";
-import { SORTS, productQuery, buildProductFilter, relevanceScore, similarityScore } from "./product-search.js";
+import { LIST_SORT, SORTS, productQuery, buildProductFilter, relevanceScore, ratingScore, similarityScore } from "./product-search.js";
 
 const router = Router();
 const idParams = z.object({ id: objectId });
@@ -20,16 +20,18 @@ const idParams = z.object({ id: objectId });
 const DETAIL_SHOP = { path: "shop", select: "name slug city logo description socialLinks deliveryCities defaultDeliveryFee" };
 const MAX_RANKED = 500; // search ranks at most this many matches
 
-/* GET /api/products?q=&category=&sub=&shop=&min=&max=&city=&rating=&stock=1&sort=&page=1&limit=12
+/* GET /api/products?q=&category=&sub=&shop=&min=&max=&city=&rating=&stock=1&list=&sort=&page=1&limit=12
    -> { items, total, page, pages, limit }
    sort: relevance | newest | best-selling | top-rated | price-asc | price-desc
-   Best sellers:  /api/products?sort=best-selling&limit=4 */
+   list: best-sellers (the 8 most sold) | top-rated (4 stars or more)
+   Best sellers on the home page:  /api/products?list=best-sellers&limit=4 */
 router.get("/", validate({ query: productQuery }), async (req, res) => {
   const filters = req.valid.query;
   const { page, limit, skip } = pageParams({ page: req.query.page, limit: req.query.limit || 12 }, 48);
   const { filter, lookups } = await buildProductFilter(filters);
   const total = await Product.countDocuments(filter);
 
+  const sort = SORTS[filters.sort] ? filters.sort : LIST_SORT[filters.list]; // a list has its own order
   let items;
   if (filters.sort === "relevance" && lookups.length) {
     const matches = await Product.find(filter).select("title category subCategory shop soldCount")
@@ -37,8 +39,12 @@ router.get("/", validate({ query: productQuery }), async (req, res) => {
     // sort() keeps the best-selling order when two products have the same score
     const ranked = matches.map((p) => ({ id: p._id, score: relevanceScore(p, lookups) })).sort((a, b) => b.score - a.score);
     items = await cardsInOrder(ranked.slice(skip, skip + limit).map((r) => r.id));
+  } else if (sort === "top-rated") {
+    const rated = await Product.find(filter).select("ratingAvg ratingCount").sort(SORTS["best-selling"]).lean();
+    rated.sort((a, b) => ratingScore(b) - ratingScore(a)); // same score = the one sold more comes first
+    items = await cardsInOrder(rated.slice(skip, skip + limit).map((p) => p._id));
   } else {
-    items = await Product.find(filter).sort(SORTS[filters.sort] || SORTS["best-selling"])
+    items = await Product.find(filter).sort(SORTS[sort] || SORTS["best-selling"])
       .skip(skip).limit(limit).select(CARD_FIELDS).populate(CARD_SHOP).lean();
   }
   const reachable = filters.sort === "relevance" && lookups.length ? Math.min(total, MAX_RANKED) : total;

@@ -115,15 +115,15 @@ export default function Home() {
     setError("");
     try {
       const [best, shops, top] = await Promise.all([
-        api.get("/products", { params: { sort: "best-selling", limit: 4 } }),
+        api.get("/products", { params: { list: "best-sellers", limit: 4 } }),
         api.get("/shops", { params: { limit: 3 } }),
-        api.get("/products", { params: { sort: "top-rated", limit: 8 } })
+        api.get("/products", { params: { list: "top-rated", limit: 8 } })
       ]);
       const bestIds = best.data.items.map((p) => p._id);
       setData({
         best: best.data.items,
         shops: shops.data,
-        top: top.data.items.filter((p) => p.ratingCount && !bestIds.includes(p._id)).slice(0, 4) // not the same products twice
+        top: top.data.items.filter((p) => !bestIds.includes(p._id)).slice(0, 4) // not the same products twice
       });
     } catch (err) {
       setError(getErrorMessage(err, "Could not load the home page."));
@@ -155,7 +155,7 @@ export default function Home() {
         {!data && !error ? <Loading /> : null}
 
         {data && data.best.length ? (
-          <Section kicker="Loved by Buyers" title="Best Sellers" link={{ to: "/products?sort=best-selling", label: "See all best sellers" }}>
+          <Section kicker="Loved by Buyers" title="Best Sellers" link={{ to: "/products?list=best-sellers", label: "See all best sellers" }}>
             <div className="wp-grid">{data.best.map((p, i) => <ProductCard key={p._id} product={p} badge={`#${i + 1} Best seller`} showSold />)}</div>
           </Section>
         ) : null}
@@ -167,7 +167,7 @@ export default function Home() {
         ) : null}
 
         {data && data.top.length ? (
-          <Section kicker="Highest Rated" title="Top Rated Picks" link={{ to: "/products?sort=top-rated", label: "See all treasures" }}>
+          <Section kicker="Highest Rated" title="Top Rated Picks" link={{ to: "/products?list=top-rated", label: "See all top rated" }}>
             <div className="wp-grid">{data.top.map((p) => <ProductCard key={p._id} product={p} />)}</div>
           </Section>
         ) : null}

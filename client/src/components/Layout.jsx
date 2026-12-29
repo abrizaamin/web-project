@@ -78,7 +78,7 @@ function Drawer({ open, onClose, onLogout }) {
           <h3 className="drawer-title">Discover</h3>
           <ul className="drawer-list drawer-links">
             <li><Link to="/products">🛍️ All products</Link></li>
-            <li><Link to="/products?sort=best-selling">🔥 Best sellers</Link></li>
+            <li><Link to="/products?list=best-sellers">🔥 Best sellers</Link></li>
             <li><Link to="/products?sort=newest">✨ New arrivals</Link></li>
             <li><Link to="/shops">🏪 All makers</Link></li>
           </ul>
@@ -169,7 +169,7 @@ export function Footer() {
           <div>
             <h4>Explore</h4>
             <Link to="/products">All products</Link>
-            <Link to="/products?sort=best-selling">Best sellers</Link>
+            <Link to="/products?list=best-sellers">Best sellers</Link>
             <Link to="/orders">My orders</Link>
             <Link to="/wishlist">Wishlist</Link>
           </div>
