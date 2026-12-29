@@ -14,15 +14,43 @@ const STATUS_FLOW = {
 const DELIVERY_LAHORE = 200;
 const DELIVERY_OUTSIDE = 350;
 
-function getDeliveryCharge(city) {
-  return String(city || "").trim().toLowerCase() === "lahore"
-    ? DELIVERY_LAHORE
-    : DELIVERY_OUTSIDE;
+function getDeliveryCharge(shop, city) {
+  const cityLower = String(city || "").trim().toLowerCase();
+
+  if (Array.isArray(shop?.deliveryCities)) {
+    const match = shop.deliveryCities.find(
+      (entry) => String(entry?.city || entry?.name || "").trim().toLowerCase() === cityLower
+    );
+    if (match && typeof match.fee === "number") return match.fee;
+    if (match && typeof match.charge === "number") return match.charge;
+  } else if (shop?.deliveryCities && typeof shop.deliveryCities === "object") {
+    const key = Object.keys(shop.deliveryCities).find((k) => k.trim().toLowerCase() === cityLower);
+    if (key && typeof shop.deliveryCities[key] === "number") return shop.deliveryCities[key];
+  }
+
+  return cityLower === "lahore" ? DELIVERY_LAHORE : DELIVERY_OUTSIDE;
 }
 
 function isBakingProduct(product, shop) {
+  if (typeof product.isBakingItem === "boolean") return product.isBakingItem;
   const cat = String(product.category || shop?.category || "").toLowerCase();
   return Boolean(product.isBaking || product.lahoreOnly || cat.includes("bak"));
+}
+
+function isProductApproved(product) {
+  if (typeof product.status === "string") return product.status.toLowerCase() === "approved";
+  if (typeof product.isApproved === "boolean") return product.isApproved;
+  return true;
+}
+
+function isShopActive(shop) {
+  if (!shop) return false;
+  if (typeof shop.status === "string") {
+    return ["active", "live", "approved"].includes(shop.status.toLowerCase());
+  }
+  if (typeof shop.isActive === "boolean") return shop.isActive;
+  if (typeof shop.isLive === "boolean") return shop.isLive;
+  return true;
 }
 
 async function buildShopGroups(items, city, session = null) {
@@ -51,10 +79,22 @@ async function buildShopGroups(items, city, session = null) {
       throw err;
     }
 
+    if (!isProductApproved(product)) {
+      const err = new Error(`"${product.name || product.title}" is not approved for sale.`);
+      err.status = 400;
+      throw err;
+    }
+
     const shopId = String(product.shopId || product.shop);
     const shop = shopMap.get(shopId);
-    const baking = isBakingProduct(product, shop);
 
+    if (!isShopActive(shop)) {
+      const err = new Error(`"${shop?.name || "This shop"}" is not currently active.`);
+      err.status = 400;
+      throw err;
+    }
+
+    const baking = isBakingProduct(product, shop);
     if (baking && cityLower !== "lahore") {
       const err = new Error(`"${product.name || product.title}" can only be delivered within Lahore.`);
       err.status = 400;
@@ -79,6 +119,9 @@ async function buildShopGroups(items, city, session = null) {
       price,
       qty: reqItem.qty,
       image: product.images?.[0] || product.image || "",
+      color: reqItem.color || "",
+      size: reqItem.size || "",
+      notes: reqItem.notes || "",
       isBaking: baking,
     });
     group.subtotal += price * reqItem.qty;
@@ -91,16 +134,18 @@ export async function quoteOrder(req, res, next) {
   try {
     const { items, city } = req.body;
     const groups = await buildShopGroups(items, city);
-    const deliveryPerShop = getDeliveryCharge(city);
 
-    const shops = groups.map((g) => ({
-      shopId: g.shopId,
-      shopName: g.shop?.name || "Shop",
-      items: g.items,
-      subtotal: g.subtotal,
-      deliveryCharge: deliveryPerShop,
-      total: g.subtotal + deliveryPerShop,
-    }));
+    const shops = groups.map((g) => {
+      const deliveryCharge = getDeliveryCharge(g.shop, city);
+      return {
+        shopId: g.shopId,
+        shopName: g.shop?.name || "Shop",
+        items: g.items,
+        subtotal: g.subtotal,
+        deliveryCharge,
+        total: g.subtotal + deliveryCharge,
+      };
+    });
 
     const subtotal = shops.reduce((sum, s) => sum + s.subtotal, 0);
     const deliveryCharge = shops.reduce((sum, s) => sum + s.deliveryCharge, 0);
@@ -115,13 +160,14 @@ export async function createOrder(req, res, next) {
   const session = await mongoose.startSession();
   try {
     const { items, address, giftMessage, paymentMethod } = req.body;
-    const deliveryPerShop = getDeliveryCharge(address.city);
     let createdOrders = [];
 
     await session.withTransaction(async () => {
       const groups = await buildShopGroups(items, address.city, session);
 
       for (const g of groups) {
+        const deliveryCharge = getDeliveryCharge(g.shop, address.city);
+
         for (const item of g.items) {
           const updated = await Product.findOneAndUpdate(
             { _id: item.productId, stock: { $gte: item.qty } },
@@ -141,13 +187,18 @@ export async function createOrder(req, res, next) {
               userId: req.user._id || req.user.id,
               shopId: g.shopId,
               items: g.items,
-              address,
+              address: {
+                fullName: address.fullName || req.user.name || "",
+                phone: address.phone,
+                city: address.city,
+                street: address.street,
+              },
               giftMessage,
-              paymentMethod,
+              paymentMethod: String(paymentMethod || "cod").toLowerCase(),
               paymentStatus: "Pending",
               subtotal: g.subtotal,
-              deliveryCharge: deliveryPerShop,
-              total: g.subtotal + deliveryPerShop,
+              deliveryCharge,
+              total: g.subtotal + deliveryCharge,
               status: "Placed",
               statusHistory: [
                 {
@@ -166,12 +217,11 @@ export async function createOrder(req, res, next) {
 
     for (const order of createdOrders) {
       try {
-        await notify?.({
-          userId: order.userId,
-          title: "Order Placed",
-          message: `Your order #${String(order._id).slice(-6)} has been placed.`,
-          type: "order",
-        });
+        await notify?.(
+          order.userId,
+          "order",
+          `Your order #${String(order._id).slice(-6)} has been placed.`
+        );
       } catch {
         // Notification failure should not fail order creation
       }

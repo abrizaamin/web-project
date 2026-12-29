@@ -7,6 +7,9 @@ const orderItemSchema = new mongoose.Schema(
     price: { type: Number, required: true, min: 0 },
     qty: { type: Number, required: true, min: 1 },
     image: { type: String, default: "" },
+    color: { type: String, default: "", trim: true },
+    size: { type: String, default: "", trim: true },
+    notes: { type: String, default: "", trim: true },
     isBaking: { type: Boolean, default: false },
   },
   { _id: false }
@@ -32,7 +35,7 @@ const orderSchema = new mongoose.Schema(
     shopId: { type: mongoose.Schema.Types.ObjectId, ref: "Shop", required: true, index: true },
     items: { type: [orderItemSchema], required: true, validate: (v) => v.length > 0 },
     address: {
-      fullName: { type: String, required: true, trim: true },
+      fullName: { type: String, default: "", trim: true },
       phone: { type: String, required: true, trim: true },
       city: { type: String, required: true, trim: true },
       street: { type: String, required: true, trim: true },
@@ -40,8 +43,8 @@ const orderSchema = new mongoose.Schema(
     giftMessage: { type: String, default: "", trim: true, maxlength: 300 },
     paymentMethod: {
       type: String,
-      enum: ["COD", "JazzCash", "Easypaisa", "Bank"],
-      default: "COD",
+      enum: ["cod", "COD", "jazzcash", "easypaisa", "bank", "JazzCash", "Easypaisa", "Bank"],
+      default: "cod",
     },
     paymentStatus: {
       type: String,
