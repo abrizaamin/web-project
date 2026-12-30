@@ -48,6 +48,14 @@ const OrderConfirmationPage = lazy(() => import("./features/orders/OrderConfirma
 const OrdersPage = lazy(() => import("./features/orders/OrdersPage.jsx"));
 const TrackingPage = lazy(() => import("./features/orders/TrackingPage.jsx"));
 const AdminOrdersPage = lazy(() => import("./features/orders/AdminOrdersPage.jsx"));
+// Member 4
+const SellerDashboardPage = lazy(() => import("./features/seller/SellerDashboardPage.jsx"));
+const SellerProductsPage = lazy(() => import("./features/seller/SellerProductsPage.jsx"));
+const SellerShopSetupPage = lazy(() => import("./features/seller/SellerShopSetupPage.jsx"));
+const SellerRegisterPage = lazy(() => import("./features/seller/SellerRegisterPage.jsx"));
+const loadAdminM4 = () => import("./features/seller/AdminShopsProductsPages.jsx");
+const AdminShopsPage = lazy(() => loadAdminM4().then((m) => ({ default: m.AdminShopsPage })));
+const AdminProductsPage = lazy(() => loadAdminM4().then((m) => ({ default: m.AdminProductsPage })));
 
 export default function App() {
   return (
@@ -73,6 +81,7 @@ export default function App() {
 
             {/* Koi bhi logged-in buyer/seller */}
             <Route element={<RequireAuth />}>
+              <Route path="/seller/register" element={<SellerRegisterPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
             </Route>
@@ -89,6 +98,9 @@ export default function App() {
 
             {/* Sirf seller */}
             <Route element={<RequireAuth roles={["seller"]} />}>
+              <Route path="/seller/dashboard" element={<SellerDashboardPage />} />
+              <Route path="/seller/products" element={<SellerProductsPage />} />
+              <Route path="/seller/shop-setup" element={<SellerShopSetupPage />} />
               <Route path="/seller/subscription" element={<SubscriptionPage />} />
               {/* Member 4: /seller/dashboard, /seller/products, /seller/shop-setup ... */}
             </Route>
@@ -105,6 +117,8 @@ export default function App() {
           <Route path="/admin/login" element={<AdminLogin />} />
           <Route element={<RequireAdmin />}>
             <Route element={<AdminLayout />}>
+              <Route path="/admin/shops" element={<AdminShopsPage />} />
+              <Route path="/admin/products" element={<AdminProductsPage />} />
               <Route path="/admin" element={<AdminOverview />} />
               <Route path="/admin/buyers" element={<AdminBuyers />} />
               <Route path="/admin/sellers" element={<AdminSellers />} />

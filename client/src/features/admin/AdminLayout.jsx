@@ -9,6 +9,8 @@ import { useUnreadCount } from "../../components/NotificationBell.jsx";
 const IDLE_MS = 30 * 60 * 1000;
 
 export const ADMIN_NAV = [
+  ["/admin/shops", "🏪 Shops"],
+  ["/admin/products", "🧶 Products"],
   ["/admin", "📊 Overview", true],
   ["/admin/buyers", "👥 Buyers"],
   ["/admin/sellers", "🪪 Sellers"],

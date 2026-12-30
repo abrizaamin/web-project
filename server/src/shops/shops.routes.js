@@ -1,3 +1,4 @@
+import User from "../models/User.js";
 import { Router } from "express";
 import mongoose from "mongoose";
 import { z } from "zod";
@@ -224,6 +225,7 @@ router.patch("/:id/status", requireAuth, requireRole("admin"), async (req, res) 
 
   const { action, reason } = parsed.data;
   if (action === "approve") {
+    await User.findOneAndUpdate({ _id: shop.owner, role: "buyer" }, { role: "seller" });
     shop.status = "active";
     shop.rejectionReason = "";
     shop.approvedAt = new Date();
