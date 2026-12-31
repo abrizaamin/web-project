@@ -3,6 +3,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import crypto from "node:crypto";
+import { OAuth2Client } from "google-auth-library";
 import User from "../models/User.js";
 import env from "../config/env.js";
 import { requireAuth, optionalAuth } from "../middleware/auth.js";
@@ -163,10 +164,9 @@ let googleClient = null;
 
 router.post("/google", authLimiter, validate({ body: googleBody }), async (req, res) => {
   if (!env.GOOGLE_CLIENT_ID) throw new AppError(503, "Google sign-in is not set up yet.");
-  if (!googleClient) {
-    const { OAuth2Client } = await import("google-auth-library");
-    googleClient = new OAuth2Client(env.GOOGLE_CLIENT_ID);
-  }
+  // Library upar import hoti hai (server start par load). Pehle yahan load hoti thi, to "npm run dev" ka
+  // watch mode (khaas kar OneDrive folder mein) login ke beech server restart kar deta tha.
+  if (!googleClient) googleClient = new OAuth2Client(env.GOOGLE_CLIENT_ID);
   let payload;
   try {
     const ticket = await googleClient.verifyIdToken({ idToken: req.body.credential, audience: env.GOOGLE_CLIENT_ID });
