@@ -6,12 +6,48 @@
   <meta name="description" content="Whimsy Potli - handmade crochet, candles, cakes, paintings and gift baskets from small Pakistani makers.">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <link rel="icon" href="/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=DM+Serif+Display&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Nunito:wght@400;600;700;800&display=swap">
+  <meta name="theme-color" content="#3b1d22">
+  <!-- Fonts are self-hosted in /public/fonts (see styles/premium.css) -->
+  <link rel="preload" href="/fonts/bitter.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="/fonts/dm-sans.woff" as="font" type="font/woff" crossorigin>
+  <style>
+    /* Splash: shows the spinning logo until the React app is ready (window.__hideSplash in main.jsx) */
+    #wp-splash { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center;
+      background: radial-gradient(900px 600px at 50% 45%, #5a2331, #3b1d22 70%); transition: opacity .5s ease, visibility .5s; }
+    #wp-splash.is-done { opacity: 0; visibility: hidden; }
+    #wp-splash .wp-splash-logo { position: relative; width: 176px; height: 176px; }
+    #wp-splash .wp-splash-logo::before { content: ""; position: absolute; inset: -18px; border-radius: 50%;
+      border: 2px dashed rgba(244, 185, 198, .55); animation: wp-spin 9s linear infinite reverse; }
+    #wp-splash .wp-splash-logo::after { content: ""; position: absolute; inset: -40px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 185, 198, .28), transparent 65%); animation: wp-pulse 2.4s ease-in-out infinite; z-index: -1; }
+    #wp-splash img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 5px solid #fff;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .45); animation: wp-spin 2.6s cubic-bezier(.6, .1, .4, .9) infinite; }
+    @keyframes wp-spin { to { transform: rotate(360deg); } }
+    @keyframes wp-pulse { 50% { transform: scale(1.12); opacity: .6; } }
+    @media (prefers-reduced-motion: reduce) { #wp-splash img, #wp-splash .wp-splash-logo::before { animation-duration: 12s; } }
+  </style>
   <title>Whimsy Potli | handmade with love</title>
 </head>
 <body>
+  <div id="wp-splash" role="status" aria-label="Loading Whimsy Potli">
+    <div class="wp-splash-logo"><img src="/images/logo.png" alt=""></div>
+  </div>
+  <script>
+    (function () {
+      var start = Date.now(), done = false;
+      window.__hideSplash = function () {
+        if (done) return; done = true;
+        var wait = Math.max(0, 1200 - (Date.now() - start)); // logo kam se kam 1.2 second ghoome
+        setTimeout(function () {
+          var el = document.getElementById("wp-splash");
+          if (!el) return;
+          el.classList.add("is-done");
+          setTimeout(function () { el.remove(); }, 600);
+        }, wait);
+      };
+      setTimeout(window.__hideSplash, 8000); // kuch bhi ho, 8 second baad hata do
+    })();
+  </script>
   <div id="root"></div>
   <script type="module" src="/src/main.jsx"></script>
 </body>

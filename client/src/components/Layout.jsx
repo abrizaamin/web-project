@@ -162,9 +162,11 @@ export function Footer() {
     <div id="footer">
       <footer className="footer">
         <div className="footer-grid">
-          <div>
+          <div className="footer-brand">
+            <img className="footer-logo" src={SITE.logo} alt="" />
             <h4>{SITE.name}</h4>
-            <p className="hand">{SITE.tagline}, from small shops across {SITE.country}.</p>
+            <p className="footer-motto">One potli. <span className="hand">endless love</span></p>
+            <p className="footer-note">{SITE.tagline}, from small shops across {SITE.country}.</p>
           </div>
           <div>
             <h4>Explore</h4>
