@@ -11,22 +11,15 @@ import { getRecentlyViewed } from "../features/catalog/links.js";
 import { useCategories } from "../features/catalog/useCategories.js";
 import "../features/catalog/home-screens.css";
 
-const TILES = [
-  { slug: "crochet", name: "Crochet", note: "Everlasting blooms", image: "/images/Crochet.jpeg", tone: "tile-rose" },
-  { slug: "candles", name: "Scented Candles", note: "Cozy hand-poured", image: "/images/Candles.jpg", tone: "tile-matcha" },
-  { slug: "cakes", name: "Cakes", note: "Freshly baked", image: "/images/cake.jpg", tone: "tile-cream" },
-  { slug: "paintings", name: "Paintings", note: "Original mini art", image: "/images/paintings.jpg", tone: "tile-blush" }
-];
-
 function Hero() {
   return (
-    <section className="hero-card">
+    <section className="hero-card hero-premium">
       <div className="hero-copy">
-        <span className="hero-handwriting">Handcrafted across Pakistan ✨</span>
-        <h1>Handmade with <span className="text-shimmer">Heart</span>, Delivered with Care</h1>
-        <p className="hero-lead">Discover small-batch crochet bouquets, poured candles, custom Lahore cakes, paintings, pipe-cleaner blooms, and curated gift baskets.</p>
+        <span className="hero-kicker">Whimsy Potli · Handmade in Pakistan</span>
+        <h1 className="hero-title">Tied<em>with</em>Love.</h1>
+        <p className="hero-lead">Gifts, cakes, candles and crochet from small makers across Pakistan, packed in a little potli of joy.</p>
         <div className="hero-actions">
-          <Link to="/products" className="btn-explore-pill">Explore All Products</Link>
+          <Link to="/products" className="btn-explore-pill">Shop handmade →</Link>
           <Link to="/gift-planner" className="btn-planner-pill">✨ Try AI Gift Planner</Link>
         </div>
         <HomeSearch />
@@ -36,16 +29,31 @@ function Hero() {
           <span className="hero-pill">🚚 Local City Delivery</span>
         </div>
       </div>
-      <div className="hero-visual">
-        <div className="potli-collage">
-          {TILES.map((t) => (
-            <Link key={t.slug} to={`/products?category=${t.slug}`} className={`collage-tile ${t.tone}`}>
-              <img src={t.image} alt="" className="tile-bg-img" />
-              <strong>{t.name}</strong>
-              <small>{t.note}</small>
-            </Link>
-          ))}
+      <div className="hero-visual" aria-hidden="true">
+        <span className="hero-ring"></span>
+        <div className="hero-arch"><img src="/images/cake.jpg" alt="" /></div>
+        <span className="hero-badge hero-badge-a"><b>100%</b>Handmade</span>
+        <span className="hero-badge hero-badge-b"><b>✨ AI</b>Gift Planner</span>
+      </div>
+    </section>
+  );
+}
+
+/* Promo band for the AI planner (same look as the showcase video) */
+function PlannerBand() {
+  return (
+    <section className="planner-band">
+      <div className="planner-band-copy">
+        <span className="planner-band-chip">✨ Not sure what to gift? Ask our AI planner</span>
+        <h2>Gifts that<br />hug back.</h2>
+        <p>Curated baskets for birthdays, Eid and &quot;just because&quot;. Tell us who it&apos;s for, we&apos;ll fill the potli.</p>
+        <div className="hero-actions">
+          <Link to="/gift-planner" className="btn-explore-pill">Plan a gift →</Link>
+          <Link to="/products?category=gift-baskets" className="btn-planner-pill">Gift baskets</Link>
         </div>
+      </div>
+      <div className="planner-band-visual" aria-hidden="true">
+        <img src="/images/gift-baskets.jpg" alt="" />
       </div>
     </section>
   );
@@ -148,10 +156,12 @@ export default function Home() {
         <Ticker />
 
         {categories.length ? (
-          <Section kicker="Browse by Craft" title="Shop by Category" link={{ to: "/products", label: "View full catalog" }}>
+          <Section kicker="Shop by category" title="Find your little joy." link={{ to: "/products", label: "View all products" }}>
             <div className="cat-grid">{categories.map((c) => <CategoryCard key={c.slug} category={c} />)}</div>
           </Section>
         ) : null}
+
+        <PlannerBand />
 
         <ErrorBox message={error} onRetry={load} />
         {!data && !error ? <Loading /> : null}

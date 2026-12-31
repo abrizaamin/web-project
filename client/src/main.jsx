@@ -22,7 +22,8 @@ import "./styles/seller.css";
 import "./styles/admin.css";
 import "./styles/features.css";
 import "./styles/member1.css";
-import "./styles/motion.css"; // animations (last on purpose). The React part is features/motion/MotionEffects.jsx
+import "./styles/motion.css"; // animations. The React part is features/motion/MotionEffects.jsx
+import "./styles/premium.css"; // premium look (fonts, colours, components) - keep it last so it wins
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -35,3 +36,6 @@ createRoot(document.getElementById("root")).render(
     </BrowserRouter>
   </React.StrictMode>
 );
+
+// App ban gayi: index.html wala spinning-logo splash hata do
+requestAnimationFrame(() => { if (window.__hideSplash) window.__hideSplash(); });
