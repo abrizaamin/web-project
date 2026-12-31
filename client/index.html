@@ -37,7 +37,7 @@
       var start = Date.now(), done = false;
       window.__hideSplash = function () {
         if (done) return; done = true;
-        var wait = Math.max(0, 1200 - (Date.now() - start)); // logo kam se kam 1.2 second ghoome
+        var wait = Math.max(0, 5000 - (Date.now() - start)); // logo kam se kam 5 second ghoome
         setTimeout(function () {
           var el = document.getElementById("wp-splash");
           if (!el) return;
