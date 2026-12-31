@@ -26,8 +26,12 @@ export function CartProvider({ children }) {
   });
 
   useEffect(() => {
+  try {
     localStorage.setItem(CART_KEY, JSON.stringify(items));
-  }, [items]);
+  } catch {
+    // ignore storage quota errors
+  }
+}, [items]);
 
   const addItem = (productId, qty = 1, variation = {}, notes = {}, shopId = "") => {
     const cleanQty = Math.max(1, Math.floor(Number(qty) || 1));

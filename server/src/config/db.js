@@ -1,6 +1,8 @@
 /* db.js - MongoDB se connection */
 import mongoose from "mongoose";
 import env from "./env.js";
+import dns from "node:dns";
+dns.setServers(["1.1.1.1", "8.8.8.8"]);
 
 // NoSQL injection se bachao: (1) Express 5 ka query parser "?a[$ne]=x" ko object nahi banata,
 // (2) security.js ka sanitizeInput body se "$" keys hata deta hai, (3) har route Zod se type check karta hai.
