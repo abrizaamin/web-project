@@ -1,8 +1,10 @@
 /* GoogleButton.jsx - "Sign in with Google" (Google Identity Services).
-   Sirf tab dikhta hai jab client/.env mein VITE_GOOGLE_CLIENT_ID ho. */
+   Client ID: client/.env ki VITE_GOOGLE_CLIENT_ID, warna neeche wali PUBLIC_CLIENT_ID (GitHub par hai, poori team ke liye).
+   Client ID secret nahi hoti (har visitor ke browser mein jati hai). Client SECRET kabhi kisi file mein na likho. */
 import { useEffect, useRef, useState } from "react";
 
-const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+const PUBLIC_CLIENT_ID = "";   // yahan wahi Client ID paste karo jo server/src/config/public.js mein hai
+const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || PUBLIC_CLIENT_ID;
 let scriptPromise = null;
 
 function loadGoogleScript() {

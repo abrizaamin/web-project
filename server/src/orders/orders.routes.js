@@ -4,6 +4,7 @@ import Product from "../models/Product.js";
 import Shop from "../models/Shop.js";
 import { requireAuth } from "../middleware/auth.js";
 import { notify } from "../notifications/notify.js";
+import { sendOrderEmails } from "./order-emails.js";
 
 const router = express.Router();
 
@@ -182,6 +183,11 @@ router.post("/", requireAuth, async (req, res, next) => {
         );
       }
     }
+
+    // Emails: 1 to the buyer, 1 to the admin(s). Not awaited, so the buyer doesn't wait for Gmail.
+    sendOrderEmails(created, quote.groups.map((g) => g.shopName), {
+      _id: buyerId, name: req.user.name, email: req.user.email
+    });
 
     return res.status(201).json({ data: created });
   } catch (err) {

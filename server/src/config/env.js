@@ -2,6 +2,7 @@
    (behtar hai ke foran error aaye, bajaye is ke ke baad mein ajeeb bugs aayen). */
 import "dotenv/config";
 import { z } from "zod";
+import { PUBLIC_GOOGLE_CLIENT_ID } from "./public.js";
 
 const blankToUndef = (v) => (typeof v === "string" && v.trim() === "" ? undefined : v);
 const optional = z.preprocess(blankToUndef, z.string().optional());
@@ -21,7 +22,10 @@ const schema = z.object({
   SMTP_USER: optional,
   SMTP_PASS: optional,
   MAIL_FROM: z.preprocess(blankToUndef, z.string().default("Whimsy Potli <no-reply@whimsypotli.pk>")),
-  GOOGLE_CLIENT_ID: optional,
+  GOOGLE_CLIENT_ID: z.preprocess(blankToUndef, z.string().optional().default(PUBLIC_GOOGLE_CLIENT_ID || undefined)),
+  GEMINI_API_KEY: optional,
+  GEMINI_MODEL: z.preprocess(blankToUndef, z.string().regex(/^[a-z0-9.\-]+$/i).default("gemini-flash-latest")),
+  ADMIN_NOTIFY_EMAIL: z.preprocess(blankToUndef, z.string().email().optional()),
   SEED_ADMIN_EMAIL: optional,
   SEED_ADMIN_PASSWORD: optional,
   SEED_DEMO_PASSWORD: optional

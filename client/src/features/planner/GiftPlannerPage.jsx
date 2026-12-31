@@ -28,7 +28,7 @@ function readPlan() {
 }
 function writePlan(plan) {
   try {
-    if (plan) sessionStorage.setItem(KEY, JSON.stringify({ answers: plan.answers, ids: plan.items.map((p) => p._id), seen: plan.seen }));
+    if (plan) sessionStorage.setItem(KEY, JSON.stringify({ answers: plan.answers, ids: plan.items.map((p) => p._id), seen: plan.seen, note: plan.note || "", ai: Boolean(plan.ai), reasons: Object.fromEntries(plan.items.filter((p) => p.aiReason).map((p) => [p._id, p.aiReason])) }));
     else sessionStorage.removeItem(KEY);
   } catch { /* private window: the plan just isn't remembered */ }
 }
@@ -55,7 +55,7 @@ function PlannerForm({ first, onPlan }) {
     const answers = { ...form, budget, ideas: form.ideas.trim() };
     try {
       const { data } = await api.post("/planner", answers);
-      onPlan({ answers, items: data.items, seen: data.items.map((p) => p._id) });
+      onPlan({ answers, items: data.items, note: data.note || "", ai: Boolean(data.ai), seen: data.items.map((p) => p._id) });
       window.scrollTo(0, 0);
     } catch (err) {
       setError(Object.values(getFieldErrors(err))[0] || getErrorMessage(err));
@@ -135,6 +135,7 @@ function PlannerResults({ plan, setPlan, onEdit }) {
       <div className="results-head">
         <h1>Your suggested gift basket</h1>
         <p className="results-meta">{answers.occasion} gift for {answers.recipient.toLowerCase()} in {answers.city}, budget {formatPKR(answers.budget)}</p>
+        {plan.ai && plan.note ? <p className="ai-note"><span className="ai-badge">✨ AI pick</span> {plan.note}</p> : null}
       </div>
 
       {!items.length ? (
@@ -156,6 +157,7 @@ function PlannerResults({ plan, setPlan, onEdit }) {
                   <h3><Link to={`/product/${p._id}`}>{p.title}</Link></h3>
                   <p className="gift-shop">by {p.shop.name}</p>
                   {options ? <p className="gift-shop">{options}</p> : null}
+                  {p.aiReason ? <p className="ai-reason">✨ {p.aiReason}</p> : null}
                   <p className="gift-price">{formatPKR(p.price)}</p>
                   <div className="gift-buttons">
                     <button type="button" className="btn-swap" disabled={Boolean(swapping)} onClick={() => swap(p)}>{swapping === p._id ? "Finding..." : "Swap item"}</button>
@@ -200,8 +202,9 @@ export default function GiftPlannerPage() {
     let alive = true;
     Promise.all(saved.ids.map((id) => api.get(`/products/${id}`).then((r) => r.data).catch(() => null))).then((list) => {
       if (!alive) return;
-      const items = list.filter((p) => p && p.stock > 0);
-      if (items.length) setPlanState({ answers: saved.answers, items, seen: saved.seen });
+      const reasons = saved.reasons || {};
+      const items = list.filter((p) => p && p.stock > 0).map((p) => (reasons[p._id] ? { ...p, aiReason: reasons[p._id] } : p));
+      if (items.length) setPlanState({ answers: saved.answers, items, seen: saved.seen, note: saved.note || "", ai: Boolean(saved.ai) });
       else setEditing(saved.answers);
       setRestoring(false);
     });
