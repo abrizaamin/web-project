@@ -8,8 +8,16 @@ import { ok, conflict } from "../utils/http.js";
 import { CARD_FIELDS, CARD_SHOP } from "../catalog/cards.js";
 import { SORTS, buildProductFilter } from "../catalog/product-search.js";
 import { MAX_ITEMS, OCCASIONS, RECIPIENTS, fillBasket, rankGifts } from "./planner.js";
+import { aiPickGifts } from "./ai.js";
+import rateLimit from "express-rate-limit";
 
 const router = Router();
+
+/* AI calls cost quota: 20 baskets per 10 minutes per IP is plenty for a real buyer */
+const plannerLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000, limit: 20, standardHeaders: "draft-7", legacyHeaders: false,
+  message: { error: { message: "Too many gift plans. Please wait a few minutes and try again." } }
+});
 const BUDGET_MESSAGE = "Please enter a budget between Rs 300 and Rs 500,000.";
 
 const answers = {
@@ -32,9 +40,13 @@ async function giftOptions({ city, budget }) {
   return Product.find(filter).sort(SORTS["best-selling"]).limit(300).select(`${CARD_FIELDS} description`).populate(CARD_SHOP).lean();
 }
 
-/* POST /api/planner  { budget, city, occasion, recipient, ideas }  -> { items }  (up to 4, empty when nothing fits) */
-router.post("/", validate({ body: planBody }), async (req, res) => {
-  ok(res, { items: fillBasket(rankGifts(await giftOptions(req.body), req.body), req.body.budget) });
+/* POST /api/planner  { budget, city, occasion, recipient, ideas }
+   -> { items, note, ai }  items: up to 4 (empty when nothing fits). With AI each item also has aiReason. */
+router.post("/", plannerLimiter, validate({ body: planBody }), async (req, res) => {
+  const ranked = rankGifts(await giftOptions(req.body), req.body);
+  const ai = await aiPickGifts(ranked, req.body, MAX_ITEMS);   // null when AI is off or fails
+  if (ai) return ok(res, { items: ai.items, note: ai.note, ai: true });
+  ok(res, { items: fillBasket(ranked, req.body.budget), note: "", ai: false });
 });
 
 /* POST /api/planner/swap  { ...answers, keep, seen }  -> { item }  one other item that fits the money left */
