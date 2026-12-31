@@ -3,7 +3,7 @@
    Client ID secret nahi hoti (har visitor ke browser mein jati hai). Client SECRET kabhi kisi file mein na likho. */
 import { useEffect, useRef, useState } from "react";
 
-const PUBLIC_CLIENT_ID = "";   // yahan wahi Client ID paste karo jo server/src/config/public.js mein hai
+const PUBLIC_CLIENT_ID = "324379366052-rmnp5rriahrn6cect0fbsnb550etntpd.apps.googleusercontent.com";   // yahan wahi Client ID paste karo jo server/src/config/public.js mein hai
 const CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID || PUBLIC_CLIENT_ID;
 let scriptPromise = null;
 
