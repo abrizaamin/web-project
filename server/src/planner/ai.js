@@ -5,7 +5,9 @@
    No GEMINI_API_KEY in .env, or the AI is slow / gives a bad answer -> null, and the normal rules are used. */
 import env from "../config/env.js";
 
-const TIMEOUT_MS = 20000;
+const TIMEOUT_MS = 12000;   // per model try
+/* Google ka model busy (503/429) ya slow ho to agla model try karo */
+const BACKUP_MODELS = ["gemini-flash-lite-latest", "gemini-2.5-flash"];
 const MAX_CANDIDATES = 60;
 
 export const aiEnabled = () => Boolean(env.GEMINI_API_KEY);
@@ -54,7 +56,18 @@ const RESPONSE_SCHEMA = {
 };
 
 async function callGemini(prompt) {
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(env.GEMINI_MODEL)}:generateContent`;
+  const models = [...new Set([env.GEMINI_MODEL, ...BACKUP_MODELS])];
+  for (const model of models) {
+    const result = await callModel(model, prompt);
+    if (result.ok) return result.data;
+    if (!result.retry) return null;   // key ghalat waghera: doosra model bhi fail hoga
+  }
+  return null;
+}
+
+/* -> { ok: true, data } | { ok: false, retry: boolean } */
+async function callModel(model, prompt) {
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
@@ -68,15 +81,15 @@ async function callGemini(prompt) {
       })
     });
     if (!res.ok) {
-      console.warn("Gemini error:", res.status, oneLine(await res.text(), 200));
-      return null;
+      console.warn(`Gemini error (${model}):`, res.status, oneLine(await res.text(), 200));
+      return { ok: false, retry: [404, 429, 500, 503, 504].includes(res.status) };
     }
     const data = await res.json();
     const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("") || "";
-    return JSON.parse(text);
+    return { ok: true, data: JSON.parse(text) };
   } catch (e) {
-    console.warn("Gemini call failed:", e.name === "AbortError" ? "timeout" : e.message);
-    return null;
+    console.warn(`Gemini call failed (${model}):`, e.name === "AbortError" ? "timeout" : e.message);
+    return { ok: false, retry: true };
   } finally {
     clearTimeout(timer);
   }
