@@ -10,12 +10,12 @@ import NotificationBell from "./NotificationBell.jsx";
 export const SITE = { name: "Whimsy Potli", tagline: "handmade with love", country: "Pakistan", logo: "/images/logo.png" };
 
 const FALLBACK_CATEGORIES = [
-  { slug: "crochet", name: "Crochet", emoji: "🧶" },
-  { slug: "candles", name: "Scented Candles", emoji: "🕯️" },
-  { slug: "cakes", name: "Cakes", emoji: "🎂" },
-  { slug: "paintings", name: "Paintings", emoji: "🎨" },
-  { slug: "pipe-cleaners", name: "Pipe Cleaners", emoji: "🌸" },
-  { slug: "gift-baskets", name: "Gift Baskets", emoji: "🧺" }
+  { slug: "crochet", name: "Crochet", image: "/images/Crochet.jpeg" },
+  { slug: "candles", name: "Scented Candles", image: "/images/Candles.jpg" },
+  { slug: "cakes", name: "Cakes", image: "/images/cake.jpg" },
+  { slug: "paintings", name: "Paintings", image: "/images/paintings.jpg" },
+  { slug: "pipe-cleaners", name: "Pipe Cleaners", image: "/images/pipe-cleaners.jpg" },
+  { slug: "gift-baskets", name: "Gift Baskets", image: "/images/gift-baskets.jpg" }
 ];
 
 function useCategories() {
@@ -66,36 +66,38 @@ function Drawer({ open, onClose, onLogout }) {
           <button type="button" className="drawer-close" onClick={onClose} aria-label="Close menu">×</button>
         </div>
         <div className="drawer-scroll" onClick={(e) => { if (e.target.closest("a")) onClose(); }}>
-          {user ? <p className="drawer-hello">Hi, {String(user.name).split(" ")[0]} 👋</p> : null}
+          {user ? <p className="drawer-hello">Hi, {String(user.name).split(" ")[0]}</p> : null}
           <h3 className="drawer-title">Shop by category</h3>
-          <ul className="drawer-list drawer-links">
+          <ul className="drawer-list drawer-cats">
             {cats.map((c) => (
               <li key={c.slug || c._id}>
-                <Link to={`/products?category=${encodeURIComponent(c.slug || c._id)}`}>{c.emoji || "🎁"} {c.name}</Link>
+                <Link to={`/products?category=${encodeURIComponent(c.slug || c._id)}`}>
+                  <span className="drawer-photo">{c.image ? <img src={c.image} alt="" loading="lazy" /> : String(c.name).charAt(0)}</span>{c.name}
+                </Link>
               </li>
             ))}
           </ul>
           <h3 className="drawer-title">Discover</h3>
           <ul className="drawer-list drawer-links">
-            <li><Link to="/products">🛍️ All products</Link></li>
-            <li><Link to="/products?list=best-sellers">🔥 Best sellers</Link></li>
-            <li><Link to="/products?list=new-arrivals">✨ New arrivals</Link></li>
-            <li><Link to="/shops">🏪 All makers</Link></li>
+            <li><Link to="/products">All products</Link></li>
+            <li><Link to="/products?list=best-sellers">Best sellers</Link></li>
+            <li><Link to="/products?list=new-arrivals">New arrivals</Link></li>
+            <li><Link to="/shops">All makers</Link></li>
           </ul>
           <h3 className="drawer-title">Your account</h3>
           <ul className="drawer-list drawer-links">
             {isBuyerOrGuest ? <>
-              <li><Link to="/cart">🧺 Cart</Link></li>
-              <li><Link to="/wishlist">♡ Wishlist</Link></li>
+              <li><Link to="/cart">Cart</Link></li>
+              <li><Link to="/wishlist">Wishlist</Link></li>
             </> : null}
-            {user ? <li><Link to="/notifications">🔔 Notifications</Link></li> : null}
+            {user ? <li><Link to="/notifications">Notifications</Link></li> : null}
             {!user ? <>
               <li><Link to="/login">Login</Link></li>
               <li><Link to="/signup">Sign up</Link></li>
             </> : <>
               {user.role === "seller" ? <>
                 <li><Link to="/seller/dashboard">Seller Studio</Link></li>
-                <li><Link to="/seller/subscription">💳 My plan</Link></li>
+                <li><Link to="/seller/subscription">My plan</Link></li>
               </> : <li><Link to="/orders">My Orders</Link></li>}
               <li><Link to="/profile">Profile</Link></li>
               <li><button type="button" className="drawer-logout" onClick={onLogout}>Logout</button></li>
@@ -105,6 +107,14 @@ function Drawer({ open, onClose, onLogout }) {
         </div>
       </aside>
     </div>
+  );
+}
+
+function BagIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M5.5 8.5h13l1 11a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1zM8.5 11V7a3.5 3.5 0 0 1 7 0v4" />
+    </svg>
   );
 }
 
@@ -148,7 +158,7 @@ export function Navbar() {
           </div>
           <div className="nav-mobile-icons">
             {user ? <NotificationBell /> : null}
-            {isBuyerOrGuest ? <Link to="/cart" className="nav-cart-mini" aria-label="Cart">🛍️</Link> : null}
+            {isBuyerOrGuest ? <Link to="/cart" className="nav-cart-mini" aria-label="Cart"><BagIcon /></Link> : null}
           </div>
         </nav>
       </div>
