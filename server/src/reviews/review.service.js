@@ -12,7 +12,7 @@ export async function hasReceived(userId, productId) {
   const Order = mongoose.models.Order;
   if (!Order) return false;
   const filter = {
-    userId: new mongoose.Types.ObjectId(String(userId)),
+    buyerId: new mongoose.Types.ObjectId(String(userId)),
     status: "Delivered",
     "items.productId": new mongoose.Types.ObjectId(String(productId))
   };
