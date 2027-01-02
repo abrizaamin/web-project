@@ -5,6 +5,7 @@ import Shop from "../models/Shop.js";
 import { requireAuth } from "../middleware/auth.js";
 import { notify } from "../notifications/notify.js";
 import { sendOrderEmails } from "./order-emails.js";
+import { addSold, removeSold } from "../catalog/sold-count.js"; // Member 2: best sellers
 
 const router = express.Router();
 
@@ -164,6 +165,7 @@ router.post("/", requireAuth, async (req, res, next) => {
       });
 
       created.push(order);
+      await addSold(order.items);
 
       // Notify buyer
       await notify(
@@ -238,6 +240,7 @@ router.patch("/:id/cancel", requireAuth, async (req, res, next) => {
     order.status = "Cancelled";
     order.timeline.push({ status: "Cancelled", note: "Cancelled by buyer" });
     await order.save();
+    await removeSold(order.items);
 
     await notify(
       order.buyerId,
