@@ -1,0 +1,98 @@
+/* hero-slider.css - The sliding banner on the home page (HeroSlider.jsx) */
+.hero-slider { position: relative; z-index: 5; margin-top: -.2rem; }
+.hs-copy .text-shimmer { background-image: linear-gradient(90deg, #6b2737 0%, #b0455f 35%, #cb6a82 50%, #b0455f 65%, #6b2737 100%); }
+
+/* All slides lie in the same grid cell, so the banner is always as tall as its tallest slide and never jumps */
+.hs-window { display: grid; overflow: hidden; border-radius: 32px; touch-action: pan-y; box-shadow: var(--shadow-1); background: #fbe9e7; }
+.hs-slide {
+  grid-area: 1 / 1; min-width: 0; visibility: hidden;
+  display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); align-items: center; gap: clamp(1.5rem, 4vw, 4rem);
+  padding: clamp(2rem, 3.6vw, 3.2rem) clamp(1.6rem, 4.4vw, 4rem) 5.4rem;
+  background: linear-gradient(115deg, var(--from, #fff3f0), var(--to, #f8dbe0));
+  transition: transform .75s cubic-bezier(.6, .05, .2, 1), visibility 0s .75s;
+}
+.hs-slide.is-seen { visibility: visible; transition: transform .75s cubic-bezier(.6, .05, .2, 1), visibility 0s; }
+
+/* Every slide takes its colour from its own photo */
+.hs-slide[data-slide="cakes"] { --from: #fdf6ee; --to: #f3dcd3; }
+.hs-slide[data-slide="gift-baskets"] { --from: #f9e0e4; --to: #f0c3cc; }
+.hs-slide[data-slide="crochet"] { --from: #fdf0ea; --to: #f4cfc5; }
+.hs-slide[data-slide="candles"] { --from: #fdf1e2; --to: #f2cfae; }
+.hs-slide[data-slide="paintings"] { --from: #fdf3ee; --to: #ecd2c6; }
+.hs-slide[data-slide="pipe-cleaners"] { --from: #fdeff2; --to: #efd3bd; }
+
+/* Text */
+.hs-hand { font-family: var(--font-script); font-size: clamp(1.5rem, 2.2vw, 1.9rem); line-height: 1.1; color: #b0455f; margin: 0 0 .5rem; }
+.hs-copy h1, .hs-copy h2 { font-size: clamp(2.5rem, 4.6vw, 4.1rem); line-height: 1.06; margin: 0 0 1.1rem; max-width: 13ch; text-wrap: balance; }
+.hs-slide[data-slide="welcome"] h1 { font-size: clamp(2.3rem, 3.9vw, 3.4rem); max-width: 15ch; }
+.hs-text { color: #5a3a40; font-size: clamp(1rem, 1.3vw, 1.14rem); line-height: 1.6; max-width: 46ch; margin: 0 0 1.6rem; }
+.hs-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hs-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 1.7rem; font-size: 1rem; text-decoration: none; }
+.hs-actions .btn-planner-pill:not(:hover) { background: rgba(255, 255, 255, .7) !important; }
+
+/* Search: the list of suggestions opens upwards, so the banner does not cut it off */
+.hero-slider .home-search { margin-top: 1.3rem; max-width: 500px; }
+.hero-slider .home-search input { border: 0 !important; background: transparent !important; box-shadow: none !important; }
+.hero-slider .home-search form:focus-within { box-shadow: 0 0 0 4px rgba(196, 92, 116, .2); }
+.hero-slider .search-suggest { top: auto; bottom: calc(100% + 8px); max-height: 260px; }
+.hero-slider .search-suggest small { flex: none; }
+
+/* Photos */
+.hs-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.hs-tiles .collage-tile { min-height: 0; aspect-ratio: 1.12; border: 0; border-radius: 22px; padding: 1rem 1.1rem; }
+.hs-tiles .collage-tile strong { font-family: var(--font-head); font-size: 1.15rem; font-weight: 700; line-height: 1.15; }
+.hs-photo { position: relative; justify-self: center; width: min(100%, 400px); height: clamp(360px, 35vw, 470px); }
+.hs-photo span { position: absolute; inset: 14px; overflow: hidden; border-radius: inherit; box-shadow: 0 26px 54px rgba(107, 39, 55, .24); background: rgba(255, 255, 255, .5); }
+.hs-photo.is-arch { border-radius: 999px 999px 34px 34px; }
+.hs-photo.is-arch span { border-radius: 999px 999px 24px 24px; }
+.hs-photo.is-circle { width: clamp(340px, 34vw, 450px); height: auto; aspect-ratio: 1; border-radius: 50%; background: rgba(255, 255, 255, .45); }
+.hs-photo.is-circle span { inset: 26px; }
+.hs-photo.is-arch::before { content: ""; position: absolute; inset: 0; border: 1.5px dashed rgba(176, 69, 95, .5); border-radius: inherit; }
+.hs-photo img { width: 100%; height: 100%; object-fit: cover; }
+.hs-slide[data-slide="pipe-cleaners"] img { transform: scale(1.05); } /* hides the dark edge of this photo */
+
+/* Arrows, dots, pause */
+.hs-controls { position: absolute; left: clamp(1.1rem, 4vw, 3.6rem); bottom: 1.3rem; display: flex; align-items: center; gap: 4px; z-index: 1; }
+.hs-controls button { border: 0; background: none; padding: 0; cursor: pointer; color: var(--maroon); display: grid; place-items: center; height: 44px; }
+.hs-arrow { width: 44px; border-radius: 50%; transition: background .2s; }
+.hs-arrow:hover { background: rgba(255, 255, 255, .75); }
+.hs-dots { display: flex; }
+.hs-dots button { width: 24px; }
+.hs-dots i { display: block; width: 9px; height: 9px; border-radius: 9px; background: rgba(107, 39, 55, .32); transition: width .3s, background .3s; }
+.hs-dots .is-on { width: 38px; }
+.hs-dots .is-on i { width: 28px; background: var(--maroon); }
+
+/* Tablets */
+@media (max-width: 1000px) {
+  .hs-slide { gap: 1.4rem; padding-inline: 1.8rem; }
+  .hs-tiles { gap: 10px; }
+  .hs-tiles .collage-tile { padding: .8rem; border-radius: 18px; }
+  .hs-tiles .collage-tile strong { font-size: 1rem; }
+  .hs-tiles .collage-tile small { display: none; }
+  .hs-photo.is-circle { width: min(100%, 340px); }
+}
+
+/* Phones: photo on top, text under it. The welcome slide has no photos, the same crafts are right below. */
+@media (max-width: 700px) {
+  .hero-slider { margin-top: .2rem; }
+  .hs-window { border-radius: 26px; }
+  .hs-slide { display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; gap: 1.2rem; padding: 1.1rem 1.25rem 4.2rem; }
+  .hs-slide[data-slide="welcome"] { justify-content: center; padding-top: 1.7rem; }
+  .hs-tiles { display: none; }
+  .hs-photo, .hs-photo.is-circle { order: -1; flex: 1 1 220px; min-height: 210px; height: auto; width: 100%; aspect-ratio: auto; background: none; }
+  .hs-photo.is-arch { width: min(78%, 290px); align-self: center; }
+  .hs-photo.is-arch span { inset: 9px; }
+  .hs-photo.is-circle span { inset: 0; border-radius: 22px; }
+  .hs-hand { font-size: 1.45rem; margin-bottom: .3rem; }
+  .hs-copy h2, .hs-copy h1, .hs-slide[data-slide="welcome"] h1 { font-size: clamp(1.95rem, 9vw, 2.5rem); margin-bottom: .7rem; max-width: none; }
+  .hs-text { font-size: 1rem; line-height: 1.5; margin-bottom: 1.1rem; }
+  .hs-actions { gap: 10px; }
+  .hs-actions a { flex: 1 1 100%; min-height: 48px; padding: 0 1rem; }
+  .hero-slider .home-search { margin-top: 10px; }
+  .hero-slider .home-search input { font-size: 16px; }
+  .pg-home .hero-slider .popular-searches { flex-wrap: wrap; overflow: visible; margin-inline: 0; padding-inline: 0; }
+  .pg-home .hero-slider .popular-searches .muted { display: none; }
+  .hs-controls { left: 0; right: 0; bottom: .7rem; justify-content: center; }
+}
+@media (max-width: 350px) { .hs-dots button { width: 19px; } .hs-dots .is-on { width: 32px; } }
+@media (prefers-reduced-motion: reduce) { .hs-slide, .hs-slide.is-seen { transition: none !important; } }

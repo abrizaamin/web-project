@@ -32,7 +32,10 @@ export default function NotificationBell({ to = "/notifications" }) {
   const unread = useUnreadCount();
   return (
     <Link to={to} className="nav-bell" aria-label={`Notifications, ${unread} unread`}>
-      🔔{unread ? <span className="nav-dot">{unread > 9 ? "9+" : unread}</span> : null}
+      <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M6 10a6 6 0 0 1 12 0c0 5 2 6.5 2 6.5H4S6 15 6 10zM10 20a2.2 2.2 0 0 0 4 0" />
+      </svg>
+      {unread ? <span className="nav-dot">{unread > 9 ? "9+" : unread}</span> : null}
     </Link>
   );
 }

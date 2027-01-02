@@ -1,63 +1,15 @@
-/* Home.jsx - Home page (owner: Member 2): search, categories, best sellers, featured shops, top rated, recently viewed.
+/* Home.jsx - Home page (owner: Member 2): slider, categories, featured shops, best sellers, top rated, recently viewed.
    Legacy: old/index.html + old/js/home.js. */
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api, { getErrorMessage } from "../lib/api.js";
 import { ErrorBox, Loading, useTitle } from "../components/Feedback.jsx";
 import { Page } from "../components/Layout.jsx";
-import HomeSearch from "../features/catalog/HomeSearch.jsx";
+import HeroSlider from "../features/catalog/HeroSlider.jsx";
 import ProductCard, { ProductImage, ShopLogo } from "../features/catalog/ProductCard.jsx";
 import { getRecentlyViewed } from "../features/catalog/links.js";
 import { useCategories } from "../features/catalog/useCategories.js";
 import "../features/catalog/home-screens.css";
-
-function Hero() {
-  return (
-    <section className="hero-card hero-premium">
-      <div className="hero-copy">
-        <span className="hero-kicker">Whimsy Potli · Handmade in Pakistan</span>
-        <h1 className="hero-title">Tied<em>with</em>Love.</h1>
-        <p className="hero-lead">Gifts, cakes, candles and crochet from small makers across Pakistan, packed in a little potli of joy.</p>
-        <div className="hero-actions">
-          <Link to="/products" className="btn-explore-pill">Shop handmade →</Link>
-          <Link to="/gift-planner" className="btn-planner-pill">✨ Try AI Gift Planner</Link>
-        </div>
-        <HomeSearch />
-        <div className="hero-highlights">
-          <span className="hero-pill">🧶 100% Handmade</span>
-          <span className="hero-pill">🎁 Custom Gift Baskets</span>
-          <span className="hero-pill">🚚 Local City Delivery</span>
-        </div>
-      </div>
-      <div className="hero-visual" aria-hidden="true">
-        <span className="hero-ring"></span>
-        <div className="hero-arch"><img src="/images/cake.jpg" alt="" /></div>
-        <span className="hero-badge hero-badge-a"><b>100%</b>Handmade</span>
-        <span className="hero-badge hero-badge-b"><b>✨ AI</b>Gift Planner</span>
-      </div>
-    </section>
-  );
-}
-
-/* Promo band for the AI planner (same look as the showcase video) */
-function PlannerBand() {
-  return (
-    <section className="planner-band">
-      <div className="planner-band-copy">
-        <span className="planner-band-chip">✨ Not sure what to gift? Ask our AI planner</span>
-        <h2>Gifts that<br />hug back.</h2>
-        <p>Curated baskets for birthdays, Eid and &quot;just because&quot;. Tell us who it&apos;s for, we&apos;ll fill the potli.</p>
-        <div className="hero-actions">
-          <Link to="/gift-planner" className="btn-explore-pill">Plan a gift →</Link>
-          <Link to="/products?category=gift-baskets" className="btn-planner-pill">Gift baskets</Link>
-        </div>
-      </div>
-      <div className="planner-band-visual" aria-hidden="true">
-        <img src="/images/gift-baskets.jpg" alt="" />
-      </div>
-    </section>
-  );
-}
 
 const TICKER = ["Made by hand in Pakistan", "Cash on Delivery", "Verified makers", "Custom gift notes", "Fresh bakes in Lahore", "AI Gift Planner", "Support small shops"];
 
@@ -99,11 +51,11 @@ function ShopCard({ shop, categoryOf }) {
       <div>
         <ShopLogo shop={shop} />
         <h3>{shop.name}</h3>
-        <span className="p2-shop-city">📍 {shop.city || "Pakistan"}</span>
+        <span className="p2-shop-city">{shop.city || "Pakistan"}</span>
         <div className="p2-shop-cat-chips">
           {shop.categories.map((slug) => {
             const c = categoryOf(slug);
-            return <Link key={slug} to={`/products?category=${encodeURIComponent(slug)}&shop=${shop._id}`} className="p2-shop-cat-chip">{c.emoji} {c.name}</Link>;
+            return <Link key={slug} to={`/products?category=${encodeURIComponent(slug)}&shop=${shop._id}`} className="p2-shop-cat-chip">{c.name}</Link>;
           })}
         </div>
         <p>{shop.description}</p>
@@ -152,7 +104,7 @@ export default function Home() {
   return (
     <Page scope="pg-home">
       <main className="home-page">
-        <Hero />
+        <HeroSlider categories={categories} />
         <Ticker />
 
         {categories.length ? (
@@ -161,20 +113,18 @@ export default function Home() {
           </Section>
         ) : null}
 
-        <PlannerBand />
-
         <ErrorBox message={error} onRetry={load} />
         {!data && !error ? <Loading /> : null}
-
-        {data && data.best.length ? (
-          <Section kicker="Loved by Buyers" title="Best Sellers" link={{ to: "/products?list=best-sellers", label: "See all best sellers" }}>
-            <div className="wp-grid">{data.best.map((p, i) => <ProductCard key={p._id} product={p} badge={`#${i + 1} Best seller`} showSold />)}</div>
-          </Section>
-        ) : null}
 
         {data && data.shops.length ? (
           <Section kicker="Meet the Artisans" title="Featured Shops" link={{ to: "/shops", label: "Explore all" }}>
             <div className="featured-shops-grid">{data.shops.map((s) => <ShopCard key={s._id} shop={s} categoryOf={categoryOf} />)}</div>
+          </Section>
+        ) : null}
+
+        {data && data.best.length ? (
+          <Section kicker="Loved by Buyers" title="Best Sellers" link={{ to: "/products?list=best-sellers", label: "See all best sellers" }}>
+            <div className="wp-grid">{data.best.map((p, i) => <ProductCard key={p._id} product={p} badge={`#${i + 1} Best seller`} showSold />)}</div>
           </Section>
         ) : null}
 
